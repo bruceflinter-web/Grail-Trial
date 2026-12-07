@@ -36,6 +36,8 @@ public final class Config {
 	public boolean cameraShake = true;
 	/** Show every player in their chosen Servant's skin (client-side override). */
 	public boolean servantSkins = true;
+	/** Draw each Servant form's extra 3D model (hair, capes, armour, gates, wings) on top of the skin (client-side). */
+	public boolean servantModels = true;
 
 	private static Config instance = new Config();
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

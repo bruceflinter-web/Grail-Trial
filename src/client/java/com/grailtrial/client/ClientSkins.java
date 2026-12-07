@@ -27,6 +27,11 @@ public final class ClientSkins {
 		}
 	}
 
+	/** The Servant form this player currently wears, or null. */
+	public static String servantOf(UUID player) {
+		return WORN.get(player);
+	}
+
 	public static void reset() {
 		WORN.clear();
 	}
