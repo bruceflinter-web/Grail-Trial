@@ -38,7 +38,7 @@ public final class Finishers {
 
 	static {
 		// ----- Artoria line
-		d("artoria", 30, (c, at, f, o) -> Setpiece.morgan(c, o, f, D));
+		d("artoria", 58, (c, at, f, o) -> Setpiece.giantBlade(c, at, f, "minecraft:golden_sword", 34, D, Pal.GOLD, 56, 36));
 		d("artoria_alter", 64, (c, at, f, o) -> Setpiece.morganAlter(c, o, f, D));
 		d("artoria_lancer", 16, (c, at, f, o) -> Setpiece.lance(c, o, at, "minecraft:trident", 17, 14, D, Pal.WHITE, 26));
 		d("artoria_lily", 40, (c, at, f, o) -> Setpiece.fall(c, at, 17, 34, 34, true, GOLD_ARMS, 6, 3.6, 30, D * 0.5f, Pal.GOLD));

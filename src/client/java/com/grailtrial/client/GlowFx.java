@@ -51,60 +51,116 @@ public final class GlowFx {
 			ps.translate(in.pos().x - cam.x, in.pos().y - cam.y, in.pos().z - cam.z);
 			final float tt = t, yaw = in.yaw();
 			if (in.kind() == 1) sub.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> morgan(pose, vc, tt, yaw));
-			else if (in.kind() == 2) sub.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> blastDome(pose, vc, tt));
+			else if (in.kind() == 2) sub.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> blastDome(pose, vc, tt, in.yaw() * 57.29578f));
 			ps.popPose();
 		}
 	}
 
 	/* ---------------- Excalibur Morgan ---------------- */
 
-	private static final float HANDS = 2.9f, SWING = 26f;
+	private static final float SWING = 26f, SWING_LEN = 9f;
 
-	/** The blade of energy rising from her hands, then the beam after the cut. */
+	/** Sword drawn up, energy blade grows and spirals, the cut tips it over into the beam. */
 	private static void morgan(PoseStack.Pose pose, VertexConsumer vc, float t, float yaw) {
+		float fx = -(float) Math.sin(yaw), fz = (float) Math.cos(yaw);
+		float raise = smooth(t / 10f);
+		float cut = smooth((t - SWING) / SWING_LEN);
+		// angle from vertical: 140deg (hanging forward/down) -> 0 (overhead) -> 92deg (forward, level)
+		float theta = (float) Math.toRadians(140f * (1f - raise) + 92f * cut);
+		float sx = (float) Math.sin(theta), cy = (float) Math.cos(theta);
+		float dx = fx * sx, dy = cy, dz = fz * sx;
+		float px = fx * 0.35f, py = 1.35f + 1.2f * raise - 0.45f * cut, pz = fz * 0.35f; // hands
 		float pulse = 0.92f + 0.08f * (float) Math.sin(t * 1.9f);
-		float rise = smooth(t / 14f);
-		float cut = smooth((t - SWING) / 5f);
-		float blade = rise * (1f - cut);
-		if (blade > 0.01f) {
-			float H = 80f * blade, w = Math.min(1f, t / 6f);
-			tube(pose, vc, 0, HANDS, 0, HANDS + H, 3.8f * w * pulse, 0.35f, 0.0f, 0.55f, 0.40f, 0.5f);
-			tube(pose, vc, 0, HANDS, 0, HANDS + H, 2.5f * w * pulse, 1.0f, 0.02f, 0.08f, 0.65f, 0.6f);
-			tube(pose, vc, 0, HANDS, 0, HANDS + H, 1.3f * w, 1.0f, 0.4f, 0.3f, 0.65f, 0.7f);
-			tube(pose, vc, 0, HANDS, 0, HANDS + H, 0.5f * w, 1f, 0.95f, 0.9f, 0.95f, 0.95f);
-			for (int k = 0; k < 5; k++) {
-				float u = ((t * 0.04f + k * 0.2f) % 1f);
-				ring(pose, vc, HANDS + 4f + u * H * 0.8f, 5f + u * 5f, 0.5f, k % 2 == 0 ? 1f : 0.7f, k % 2 == 0 ? 1f : 0.4f, 1f, 0.7f * (1f - u) * blade);
+		float fade = 1f - smooth((t - SWING - 52f) / 20f);
+		if (fade <= 0.01f) return;
+
+		// ---- the sword: person-sized greatsword, dark steel with a red edge
+		float shake = t > 8f && t < SWING ? 0.03f * (float) Math.sin(t * 9f) : 0f;
+		bar(pose, vc, px, py, pz, -dx, -dy, -dz, 0.5f, 0.07f, 0.10f, 0.06f, 0.12f, 1f, 1f, 6);       // grip
+		bar(pose, vc, px + dx * 0.5f, py + dy * 0.5f, pz + dz * 0.5f, -fz, 0f, fx, 0.55f, 0.07f, 0.25f, 0.05f, 0.3f, 1f, 1f, 6);
+		bar(pose, vc, px + dx * 0.5f, py + dy * 0.5f, pz + dz * 0.5f, fz, 0f, -fx, 0.55f, 0.07f, 0.25f, 0.05f, 0.3f, 1f, 1f, 6);   // guard
+		bar(pose, vc, px + dx * 0.5f + shake, py + dy * 0.5f, pz + dz * 0.5f, dx, dy, dz, 2.0f, 0.15f, 0.06f, 0.04f, 0.1f, 1f, 1f, 4);       // blade
+		bar(pose, vc, px + dx * 0.5f, py + dy * 0.5f, pz + dz * 0.5f, dx, dy, dz, 2.0f, 0.2f, 1f, 0.05f, 0.15f, 0.55f * fade, 0.6f, 4);       // red edge glow
+
+		// ---- energy blade from the sword tip
+		float tipx = px + dx * 2.5f, tipy = py + dy * 2.5f, tipz = pz + dz * 2.5f;
+		float grow = smooth((t - 8f) / 16f);
+		float len = 70f * grow + 330f * smooth((t - SWING) / 12f);
+		float w = Math.min(1f, (t - 8f) / 6f);
+		if (w > 0f && len > 0.5f) {
+			float rr = 1f + 0.5f * smooth((t - SWING) / 8f);
+			bar(pose, vc, tipx, tipy, tipz, dx, dy, dz, len, 4.2f * w * pulse * rr, 0.55f, 0.0f, 0.95f, 0.45f * fade, 0.55f, 12);
+			bar(pose, vc, tipx, tipy, tipz, dx, dy, dz, len, 2.8f * w * pulse * rr, 1f, 0.0f, 0.2f, 0.75f * fade, 0.65f, 12);
+			bar(pose, vc, tipx, tipy, tipz, dx, dy, dz, len, 1.5f * w * rr, 1f, 0.35f, 0.4f, 0.75f * fade, 0.75f, 12);
+			bar(pose, vc, tipx, tipy, tipz, dx, dy, dz, len, 0.6f * w * rr, 1f, 0.95f, 0.95f, 0.95f * fade, 0.95f, 8);
+			// spiralling lightning strands around the blade
+			for (int k = 0; k < 4; k++) {
+				float prevx = 0, prevy = 0, prevz = 0;
+				float ux = -dz, uy = 0, uz = dx;
+				float ul = (float) Math.sqrt(ux * ux + uz * uz);
+				if (ul < 0.01f) { ux = 1; uz = 0; ul = 1; }
+				ux /= ul; uz /= ul;
+				float vx = dy * uz, vy = dz * ux - dx * uz, vz = -dy * ux;
+				int steps = Math.min(40, 6 + (int) (len / 3f));
+				for (int i = 0; i <= steps; i++) {
+					float along = len * i / steps;
+					float ang = along * 0.45f - t * 0.55f + k * 1.5708f;
+					float rad = 3.2f + 0.6f * (float) Math.sin(along * 0.2f + t);
+					float cx = tipx + dx * along + (ux * (float) Math.cos(ang) + vx * (float) Math.sin(ang)) * rad;
+					float cyv = tipy + dy * along + (uy * (float) Math.cos(ang) + vy * (float) Math.sin(ang)) * rad;
+					float cz = tipz + dz * along + (uz * (float) Math.cos(ang) + vz * (float) Math.sin(ang)) * rad;
+					if (i > 0) {
+						float ex = cx - prevx, ey = cyv - prevy, ez = cz - prevz;
+						float el = (float) Math.sqrt(ex * ex + ey * ey + ez * ez);
+						if (el > 0.01f) bar(pose, vc, prevx, prevy, prevz, ex / el, ey / el, ez / el, el, 0.18f, k % 2 == 0 ? 0.8f : 1f, k % 2 == 0 ? 0.2f : 0.05f, 1f, 0.9f * fade, 0.9f, 4);
+					}
+					prevx = cx; prevy = cyv; prevz = cz;
+				}
 			}
-			disc(pose, vc, 0.12f, 0, 11f * w, 1f, 0.1f, 0.2f, 0.45f);
 		}
-		if (cut > 0f) {
-			float fade = 1f - smooth((t - SWING - 40f) / 18f);
-			if (fade <= 0.01f) return;
-			float s = (float) Math.sin(yaw), c = (float) Math.cos(yaw);
-			float len = 110f * cut;
-			float th = 1f + 0.12f * (float) Math.sin(t * 2.3f);
-			beam(pose, vc, 1.6f, -s, c, len, 7f * th, 0.35f, 0.0f, 0.5f, 0.45f * fade);
-			beam(pose, vc, 1.6f, -s, c, len, 4.6f * th, 1f, 0.03f, 0.1f, 0.65f * fade);
-			beam(pose, vc, 1.6f, -s, c, len, 2.3f, 1f, 0.45f, 0.35f, 0.65f * fade);
-			beam(pose, vc, 1.6f, -s, c, len, 1.0f, 1f, 1f, 0.95f, 0.95f * fade);
-			float u = smooth((t - SWING) / 20f);
-			ring(pose, vc, 1.6f, 3f + 18f * u, 0.7f, 1f, 0.9f, 0.9f, 0.7f * (1f - u));
+		// ground flare under the caster
+		disc(pose, vc, 0.12f, 0, 14f * Math.min(1f, t / 8f), 1f, 0.05f, 0.3f, 0.5f * fade);
+		// shockwave rings off the swing
+		float u = smooth((t - SWING) / 22f);
+		if (u > 0f && u < 1f) ring(pose, vc, 1.4f, 3f + 26f * u, 0.9f, 1f, 0.8f, 1f, 0.8f * (1f - u));
+	}
+
+	/** The far blasts: layered fire domes and rings; size is the radius. */
+	private static void blastDome(PoseStack.Pose pose, VertexConsumer vc, float t, float size) {
+		float fade = 1f - smooth((t - 36f) / 44f);
+		if (fade <= 0.01f) return;
+		float d = smooth(t / 14f);
+		float S = size * d;
+		dome(pose, vc, S * 1.0f, 0.9f, 0.05f, 0.7f, 0.42f * fade);
+		dome(pose, vc, S * 0.78f, 1f, 0.1f, 0.2f, 0.55f * fade);
+		dome(pose, vc, S * 0.55f, 1f, 0.55f, 0.15f, 0.62f * fade);
+		dome(pose, vc, S * 0.32f, 1f, 1f, 0.8f, 0.8f * fade);
+		tube(pose, vc, 0, 0, 0, size * 2.2f * d, S * 0.22f, 1f, 0.1f, 0.3f, 0.6f * fade, 0.3f);
+		disc(pose, vc, 0.3f, 0, S * 1.5f, 1f, 0.15f, 0.2f, 0.5f * fade);
+		for (int k = 0; k < 3; k++) {
+			float u = smooth((t - k * 5f) / 24f);
+			if (u > 0f && u < 1f) ring(pose, vc, 1.2f + k, size * 0.4f + size * 2f * u, size * 0.04f + 0.6f, k == 1 ? 0.8f : 1f, 0.3f, k == 1 ? 1f : 0.6f, 0.8f * (1f - u) * fade);
 		}
 	}
 
-	/** The far blast: a fire dome and expanding rings where the beam lands. */
-	private static void blastDome(PoseStack.Pose pose, VertexConsumer vc, float t) {
-		float fade = 1f - smooth((t - 40f) / 45f);
-		if (fade <= 0.01f) return;
-		float d = smooth(t / 16f);
-		dome(pose, vc, 45f * d, 1f, 0.45f, 0.1f, 0.5f * fade);
-		dome(pose, vc, 30f * d, 1f, 0.85f, 0.4f, 0.55f * fade);
-		dome(pose, vc, 16f * d, 1f, 1f, 0.9f, 0.7f * fade);
-		disc(pose, vc, 0.3f, 0, 60f * d, 1f, 0.3f, 0.1f, 0.5f * fade);
-		for (int k = 0; k < 3; k++) {
-			float u = smooth((t - k * 5f) / 24f);
-			if (u > 0f && u < 1f) ring(pose, vc, 1.2f + k, 10f + 70f * u, 1.2f, 1f, 0.8f, 0.7f, 0.8f * (1f - u) * fade);
+	/** Tube along an arbitrary direction (dx,dy,dz unit); alpha fades to alpha*tailFade at the far end. */
+	private static void bar(PoseStack.Pose p, VertexConsumer vc, float ox, float oy, float oz, float dx, float dy, float dz,
+	                        float len, float rad, float r, float g, float b, float alpha, float tailFade, int sides) {
+		if (len <= 0.01f || rad <= 0.001f) return;
+		float ux, uy, uz;
+		if (Math.abs(dy) < 0.95f) { ux = -dz; uy = 0; uz = dx; } else { ux = 1; uy = 0; uz = 0; }
+		float ul = (float) Math.sqrt(ux * ux + uy * uy + uz * uz);
+		ux /= ul; uy /= ul; uz /= ul;
+		float vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
+		for (int i = 0; i < sides; i++) {
+			double a = i * Math.PI * 2 / sides, a2 = (i + 1) * Math.PI * 2 / sides;
+			float c0 = (float) Math.cos(a), s0 = (float) Math.sin(a), c1 = (float) Math.cos(a2), s1 = (float) Math.sin(a2);
+			float[] q0 = {ox + (ux * c0 + vx * s0) * rad, oy + (uy * c0 + vy * s0) * rad, oz + (uz * c0 + vz * s0) * rad};
+			float[] q1 = {ox + (ux * c1 + vx * s1) * rad, oy + (uy * c1 + vy * s1) * rad, oz + (uz * c1 + vz * s1) * rad};
+			float[] e0 = {q0[0] + dx * len, q0[1] + dy * len, q0[2] + dz * len};
+			float[] e1 = {q1[0] + dx * len, q1[1] + dy * len, q1[2] + dz * len};
+			quad(p, vc, q0, q1, e1, e0, r, g, b, alpha, alpha * tailFade);
+			quad(p, vc, q1, q0, e0, e1, r, g, b, alpha, alpha * tailFade);
 		}
 	}
 

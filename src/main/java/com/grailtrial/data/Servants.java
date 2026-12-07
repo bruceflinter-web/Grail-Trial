@@ -77,9 +77,7 @@ public final class Servants {
 				a("charisma", "Charisma", "Rally allies in range: Strength and Resistance.", 30, 0xFFD966,
 						c -> { team(c, 14, STRENGTH, 20, 0); team(c, 14, RESISTANCE, 20, 0); aura(c, 0xFFD966, 40); }),
 				a("excalibur", "Excalibur", "A giant sword of light descends. The beam that follows scours a trench through the land.", 26, 0xFFE27A,
-						c -> Ults.swordBeam(c, "minecraft:golden_sword", 90, 3.2, 42f, 0xFFE27A, 26)),
-				a("excalibur_morgan", "Excalibur Morgan", "Corrupted light: a colossal black-gold beam that annihilates the terrain in its path.", 55, 0x5A2A9A,
-						c -> Ults.swordBeam(c, "minecraft:netherite_sword", 115, 4.8, 62f, 0x5A2A9A, 36))
+						c -> Ults.swordBeam(c, "minecraft:golden_sword", 90, 3.2, 42f, 0xFFE27A, 26))
 		));
 
 		list.add(s("mordred", "Mordred", "Knight of Treachery", ServantClass.SABER,
@@ -303,7 +301,9 @@ public final class Servants {
 				a("corrupted_grail", "Corruption", "Rot spreads through nearby foes: Wither and Weakness.", 24, 0x3A1A5A,
 						c -> { foes(c, 12, WITHER, 6, 1); foes(c, 12, WEAKNESS, 10, 1); aura(c, 0x3A1A5A, 40); }),
 				a("abyss_break", "Abyss Break", "A black hole of cursed mana drags the battlefield into itself.", 45, 0x4A1F80,
-						c -> Ults.blackHole(c, 11, 30, 70, 34f, 0x4A1F80))
+						c -> Ults.blackHole(c, 11, 30, 70, 34f, 0x4A1F80)),
+				a("excalibur_morgan", "Excalibur Morgan", "Corrupted light: she raises the sword, a pillar of black-red mana rises and the cut sends a beam across the land, exploding in four stages.", 60, 0xD0103A,
+						c -> Ults.swordBeam(c, "minecraft:netherite_sword", 115, 4.8, 62f, 0xD0103A, 36))
 		));
 
 		list.add(v("artoria_lancer", "artoria", "Lancer", "Artoria Lancer", "Lion King", ServantClass.LANCER,

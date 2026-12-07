@@ -572,61 +572,61 @@ public final class Setpiece {
 		});
 	}
 
-	public static final double MORGAN_DIST = 95;
+	public static final double MORGAN_DIST = 180;
+
+	/** Distances of the four explosion stages along the beam. */
+	private static final double[] STAGE = {42, 88, 132, MORGAN_DIST};
+	private static final double[] STAGE_R = {13, 17, 22, 32};
+	private static final int[] STAGE_T = {34, 43, 52, 62};
 
 	/**
-	 * Saber Alter's Excalibur Morgan, after the reference clip: a person-sized greatsword held overhead, a pillar of
-	 * black-red energy rises from it, she cuts down and the beam crosses the land to a far blast. Nothing near the
-	 * caster is carved, so the ground she stands on survives.
+	 * Saber Alter's Excalibur Morgan after the reference clip. The sword itself is drawn on the client (GlowFx) and
+	 * animated there: drawn up, charged with a spiralling energy blade, then cut down so the blade falls into a beam.
+	 * Four explosions follow along the beam. Nothing near the caster is carved.
 	 */
 	public static void morganAlter(Ctx c, Vec3 o, Vec3 dir, float dmg) {
 		ServerLevel l = c.level();
 		Vec3 f = Fx.flat(dir).normalize();
 		Vec3 ground = surf(l, o).add(0, 0.08, 0);
-		Vec3 hands = o.add(0, 2.55, 0).add(f.scale(0.15));
-		Quat upRot = Quat.axis(0, 0, 1, Math.toRadians(45));
-		Disp sword = Disp.item(l, hands, "minecraft:netherite_sword", Xf.item(2.3).rot(upRot), false);
-		sword.kill(44);
+		Vec3 hands = o.add(0, 2.5, 0);
 		snd(l, o, "charge_dark", 3.5, 0.7);
 		snd(l, o, "choir_dark", 2.5, 0.8);
-		Show.circle(l, ground, Pal.DARK, 4.6, 44, 14);
-		Show.circle(l, ground.add(0, 0.04, 0), Pal.RED, 3.2, 44, -22);
-		Show.circle(l, ground.add(0, 0.08, 0), Pal.PURPLE, 1.9, 44, 30);
-		Show.glow(l, Show.GLOW_MORGAN, ground, f, 150);
+		Show.circle(l, ground, Pal.DARK, 6, 44, 14);
+		Show.circle(l, ground.add(0, 0.04, 0), Pal.RED, 4.2, 44, -22);
+		Show.circle(l, ground.add(0, 0.08, 0), Pal.PURPLE, 2.4, 44, 30);
+		Show.glow(l, Show.GLOW_MORGAN, ground, f, 170, 0);
 		for (int k = 1; k < 24; k += 2) {
 			Sched.at(sv(l), k, () -> {
-				Vec3 a = hands.add((R.nextDouble() - 0.5) * 3, (R.nextDouble()) * 6, (R.nextDouble() - 0.5) * 3);
+				Vec3 a = hands.add((R.nextDouble() - 0.5) * 3, R.nextDouble() * 7, (R.nextDouble() - 0.5) * 3);
 				Show.line(l, hands, a, R.nextBoolean() ? Pal.PURPLE : Pal.RED, 0.1, 3);
-				Show.shake(l, o, 50, 0.25, 4);
+				Show.shake(l, o, 50, 0.3, 4);
 			});
 		}
-		// the cut: the sword swings forward and down
+		Sched.at(sv(l), 24, () -> Cutscenes.sendPose(l, c.p(), 2, 30));
 		Sched.at(sv(l), 26, () -> {
-			Quat fwd = Quat.fromTo(new Vec3(1, 1, 0).normalize(), f);
-			sword.anim(1, 4, Xf.item(2.3).rot(fwd));
-			sword.moveTo(o.add(0, 1.6, 0).add(f.scale(1.4)));
 			snd(l, o, "boom_huge", 6.0, 0.6);
 			Compat.sfxSonic(l, o);
-			Show.slam(l, o, 140, 0xFF2040);
-			Show.shake(l, o, 130, 1.8, 90);
-			dmg(c, o.add(f.scale(40)), 40, dmg, 1.0);
-			trench(c, o.add(f.scale(26)), f, MORGAN_DIST - 30, 8.0, 34, dmg);
-			for (int k = 1; k <= 5; k++) {
-				final int kk = k;
-				Sched.at(sv(l), 6 + kk * 6, () -> {
-					Vec3 e = surf(l, o.add(f.scale(24 + kk * 14)));
-					Terrain.fling(l, e, 14, 36, 1.3);
-					Show.shake(l, e, 80, 0.8, 8);
-				});
-			}
+			Show.slam(l, o, 200, 0xFF1040);
+			Show.shake(l, o, 160, 1.8, 90);
+			dmg(c, o.add(f.scale(60)), 60, dmg, 1.0);
+			trench(c, o.add(f.scale(26)), f, MORGAN_DIST - 26, 8.0, 40, dmg);
 		});
-		Sched.at(sv(l), 64, () -> {
-			Vec3 end = surf(l, o.add(f.scale(MORGAN_DIST)));
-			blast(c, end, 30, dmg, Pal.DARK, 1.0);
-			Show.expandingSphere(l, end.add(0, 8, 0), Pal.ORANGE, 28, 6, 6, 20, 20);
-			Show.spikes(l, end, 28, 26, 10, "obsidian", 50);
-			snd(l, end, "thunder", 5.0, 0.7);
-			Show.glow(l, Show.GLOW_MORGAN + 1, end, f, 90);
-		});
+		for (int i = 0; i < STAGE.length; i++) {
+			final int ii = i;
+			Sched.at(sv(l), STAGE_T[i], () -> {
+				Vec3 p = surf(l, o.add(f.scale(STAGE[ii])));
+				blast(c, p, STAGE_R[ii], dmg, ii % 2 == 0 ? Pal.RED : Pal.PURPLE, ii == 3 ? 1.0 : 0.6);
+				Show.glow(l, Show.GLOW_MORGAN + 1, p, f, 80, (int) (STAGE_R[ii] * 2.2));
+				Show.slam(l, p, 200, ii % 2 == 0 ? 0xFF1040 : 0xB020FF);
+				snd(l, p, ii == 3 ? "thunder" : "boom_huge", 6.0, 0.7 + ii * 0.05);
+				if (ii == 3) {
+					Show.spikes(l, p, 30, 28, 12, "obsidian", 50);
+					for (int k = 0; k < 4; k++) {
+						final int kk = k;
+						Sched.at(sv(l), 3 + kk * 4, () -> Show.ring(l, p.add(0, 0.2, 0), kk % 2 == 0 ? Pal.RED : Pal.PURPLE, 4, 40 + kk * 16, 14));
+					}
+				}
+			});
+		}
 	}
 }
