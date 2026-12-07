@@ -255,7 +255,6 @@ public final class Cutscenes {
 		}
 		Compat.particle(l, ParticleTypes.EXPLOSION_EMITTER, core, 4, R * 0.4, 0);
 		Compat.particle(l, ParticleTypes.END_ROD, core, 220, R * 0.6, 0.9);
-		Compat.particle(l, ParticleTypes.FLASH, core, 1, 0, 0);
 		if (!Terrain.enabled()) return;
 		// bowl-shaped crater with the centre pushed below the surface, a shock trench ring, and a storm of debris
 		Terrain.carve(l, p.getUUID(), Terrain.sphere(at.add(0, -R * 0.25, 0), R), at, 0.22, 1.15, Config.get().finisherDebris);
