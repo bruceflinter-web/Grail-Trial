@@ -27,10 +27,8 @@ public class GrailClientTest implements FabricClientGameTest {
 			String[] ults = {"artoria", "artoria_alter", "merlin", "emiya"};
 			int n = 0;
 			for (String id : ults) {
-				sp.getServer().runCommand("tp @a " + (n++ * 160) + " 120 0 0 8");
-				ctx.waitTicks(80);
-				sp.getServer().runCommand("execute as @a at @s positioned over motion_blocking run tp @s ~ ~ ~ 0 8");
-				ctx.waitTicks(20);
+				sp.getServer().runCommand("tp @a " + (n++ * 160) + " 110 0 0 8");
+				ctx.waitTicks(160);
 				as(sp, "servant " + id);
 				ctx.waitTicks(60);
 				cam(ctx, CameraType.FIRST_PERSON);
