@@ -67,10 +67,10 @@ public final class GlowFx {
 		float H = 150f * rise;
 		float w = (float) (Math.sin(Math.min(1f, t / 8f) * Math.PI * 0.5));
 		// layered column: wide dark-red mantle, red body, white core, each fading towards the top
-		tube(pose, vc, 0, 0, 0, H, 16f * w * pulse, 0.55f, 0.02f, 0.12f, 0.26f * fade, 0.35f);
-		tube(pose, vc, 0, 0, 0, H, 10f * w * pulse, 1.0f, 0.12f, 0.18f, 0.40f * fade, 0.45f);
-		tube(pose, vc, 0, 0, 0, H, 5.5f * w, 1.0f, 0.55f, 0.55f, 0.55f * fade, 0.6f);
-		tube(pose, vc, 0, 0, 0, H, 2.6f * w, 1f, 1f, 1f, 0.85f * fade, 0.9f);
+		tube(pose, vc, 0, 0, 0, H, 17f * w * pulse, 0.35f, 0.0f, 0.55f, 0.38f * fade, 0.5f);
+		tube(pose, vc, 0, 0, 0, H, 11f * w * pulse, 1.0f, 0.02f, 0.08f, 0.62f * fade, 0.6f);
+		tube(pose, vc, 0, 0, 0, H, 5.5f * w, 1.0f, 0.35f, 0.25f, 0.6f * fade, 0.7f);
+		tube(pose, vc, 0, 0, 0, H, 2.0f * w, 1f, 0.95f, 0.9f, 0.9f * fade, 0.95f);
 		// ground flare disc
 		disc(pose, vc, 0.15f, 0, 34f * smooth(t / 10f), 1f, 0.15f, 0.2f, 0.35f * fade);
 		disc(pose, vc, 0.2f, 0, 18f * smooth(t / 8f), 1f, 0.8f, 0.8f, 0.5f * fade);
@@ -91,8 +91,8 @@ public final class GlowFx {
 			float len = 90f * bs;
 			float s = (float) Math.sin(yaw), c = (float) Math.cos(yaw);
 			// direction (dx,dz) = (-sin, cos)
-			beam(pose, vc, 6f, -s, c, len, 7f, 1f, 0.1f, 0.2f, 0.30f * fade);
-			beam(pose, vc, 6f, -s, c, len, 3.2f, 1f, 0.5f, 0.5f, 0.5f * fade);
+			beam(pose, vc, 6f, -s, c, len, 7f, 1f, 0.02f, 0.1f, 0.55f * fade);
+			beam(pose, vc, 6f, -s, c, len, 3.2f, 1f, 0.3f, 0.25f, 0.6f * fade);
 			beam(pose, vc, 6f, -s, c, len, 1.2f, 1f, 1f, 1f, 0.9f * fade);
 		}
 		// dome

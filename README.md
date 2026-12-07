@@ -145,3 +145,6 @@ The last ability of every form now plays a short cutscene: letterbox bars, a tit
 
 ## v1.7.0 – anime screen effects
 Finishers now use impact frames (black/white strobe), radial speed lines and expanding shockwave rings, driven by the server (`FX_IMPACT/STREAKS/RING`) and drawn as HUD overlays, plus the existing physical set-pieces.
+
+## v1.8.0 – client-rendered glow (Excalibur Morgan)
+`GlowFx` draws its own translucent geometry (layered column, climbing halo rings, forward beam, dome) inside the level render via `LevelRenderEvents.COLLECT_SUBMITS`, triggered by `GlowS2C`. Saber Alter's finisher raises the column 55 blocks ahead of the caster with a dedicated camera.
