@@ -152,9 +152,17 @@ public final class Cutscenes {
 		shots.add(Cine.orbit(PRE - 16, o, 4.2, 6.0, front + 0.3, front + 2.5, 1.3, 3.4, chest, chest.add(0, 0.6, 0)));
 		Vec3 mid = o.add(impact.subtract(o).scale(0.5)).add(0, 1.5, 0);
 		if (s.id().equals("artoria_alter")) {
-			Vec3 col = Fx.ground(new Fx.Ctx(p, l, l.getServer()), o.add(fl.scale(Setpiece.MORGAN_DIST)));
-			shots.add(Cine.line(HIT_AFTER + 4, rel(o, fl, rt, -5.5, 2.4, -7), rel(o, fl, rt, -9, 4.5, -2), chest.add(fl.scale(3)), col.add(0, 34, 0)));
-			shots.add(Cine.orbit(46, col, 85, 100, front + Math.PI * 0.85, front + Math.PI * 1.3, 18, 36, col.add(0, 30, 0), col.add(0, 45, 0)));
+			// recreation of the reference clip: wide front, face, low-behind, over-shoulder, front-low, side beam, distant blast
+			shots.clear();
+			Vec3 imp = Fx.ground(new Fx.Ctx(p, l, l.getServer()), o.add(fl.scale(Setpiece.MORGAN_DIST)));
+			Vec3 up = new Vec3(0, 1, 0);
+			shots.add(Cine.line(22, rel(o, fl, rt, 11, 1.5, 2.4), rel(o, fl, rt, 7.5, 0.5, 2.0), chest.add(0, 0.6, 0), chest.add(0, 0.9, 0)));
+			shots.add(Cine.line(12, rel(o, fl, rt, 2.6, 0.2, 1.75), rel(o, fl, rt, 2.0, 0, 1.8), head, head.add(0, 0.1, 0)));
+			shots.add(Cine.line(26, rel(o, fl, rt, -5, 0.8, 0.9), rel(o, fl, rt, -7.5, 0.4, 1.6), o.add(0, 22, 0), o.add(fl.scale(4)).add(0, 26, 0)));
+			shots.add(Cine.line(20, rel(o, fl, rt, -4.2, 1.1, 2.5), rel(o, fl, rt, -6.5, 1.6, 3.2), o.add(fl.scale(30)).add(0, 5, 0), o.add(fl.scale(60)).add(0, 4, 0)));
+			shots.add(Cine.line(16, rel(o, fl, rt, 13, -2, 1.1), rel(o, fl, rt, 10, 1.5, 1.4), chest.add(0, 1.5, 0), chest.add(0, 3, 0)));
+			shots.add(Cine.line(30, rel(o, fl, rt, 28, 38, 8), rel(o, fl, rt, 50, 46, 10), o.add(fl.scale(45)).add(0, 5, 0), o.add(fl.scale(70)).add(0, 4, 0)));
+			shots.add(Cine.line(40, imp.add(rt.scale(75)).add(fl.scale(-45)).add(0, 38, 0), imp.add(rt.scale(88)).add(fl.scale(-30)).add(0, 48, 0), imp.add(0, 6, 0), imp.add(0, 10, 0)));
 		} else switch (in.rig) {
 			case HERO -> {
 				shots.add(Cine.line(HIT_AFTER + 4, rel(o, fl, rt, -4.5, 2.0, 3.0), rel(o, fl, rt, -9, 1.0, 6.0), chest.add(fl.scale(2)), mid));

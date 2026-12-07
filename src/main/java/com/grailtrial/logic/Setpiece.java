@@ -572,81 +572,61 @@ public final class Setpiece {
 		});
 	}
 
-	/** Saber Alter's Excalibur Morgan: sword raised under purple lightning, then a black-red column with a white core
-	 *  tears out of the ground, halo rings climb it, the ground bursts into cubes and a dome of fire closes it. */
-	public static final double MORGAN_DIST = 55;
+	public static final double MORGAN_DIST = 95;
 
-	public static void morganAlter(Ctx c, Vec3 o0, Vec3 dir, float dmg) {
+	/**
+	 * Saber Alter's Excalibur Morgan, after the reference clip: a person-sized greatsword held overhead, a pillar of
+	 * black-red energy rises from it, she cuts down and the beam crosses the land to a far blast. Nothing near the
+	 * caster is carved, so the ground she stands on survives.
+	 */
+	public static void morganAlter(Ctx c, Vec3 o, Vec3 dir, float dmg) {
 		ServerLevel l = c.level();
 		Vec3 f = Fx.flat(dir).normalize();
-		Vec3 o = o0.add(f.scale(MORGAN_DIST)); // the column rises out in front of the caster, so it can be seen
 		Vec3 ground = surf(l, o).add(0, 0.08, 0);
-		Vec3 hoverAt = o0.add(0, 7, 0);
+		Vec3 hands = o.add(0, 2.55, 0).add(f.scale(0.15));
 		Quat upRot = Quat.axis(0, 0, 1, Math.toRadians(45));
-		Disp sword = Disp.item(l, hoverAt, "minecraft:netherite_sword", Xf.item(0.5).rot(upRot), false);
-		sword.anim(1, 12, Xf.item(12).rot(upRot));
-		sword.kill(60);
-		snd(l, o0, "charge_dark", 3.5, 0.7);
-		snd(l, o0, "choir_dark", 2.5, 0.8);
-		Vec3 g0 = surf(l, o0).add(0, 0.08, 0);
-		Show.circle(l, g0, Pal.DARK, 5, 44, 14);
-		Show.circle(l, g0.add(0, 0.04, 0), Pal.RED, 3.4, 44, -22);
-		Show.circle(l, g0.add(0, 0.08, 0), Pal.PURPLE, 2, 44, 30);
-		for (int k = 1; k < 30; k += 2) {
+		Disp sword = Disp.item(l, hands, "minecraft:netherite_sword", Xf.item(2.3).rot(upRot), false);
+		sword.kill(44);
+		snd(l, o, "charge_dark", 3.5, 0.7);
+		snd(l, o, "choir_dark", 2.5, 0.8);
+		Show.circle(l, ground, Pal.DARK, 4.6, 44, 14);
+		Show.circle(l, ground.add(0, 0.04, 0), Pal.RED, 3.2, 44, -22);
+		Show.circle(l, ground.add(0, 0.08, 0), Pal.PURPLE, 1.9, 44, 30);
+		Show.glow(l, Show.GLOW_MORGAN, ground, f, 150);
+		for (int k = 1; k < 24; k += 2) {
 			Sched.at(sv(l), k, () -> {
-				Vec3 a = hoverAt.add((R.nextDouble() - 0.5) * 4, (R.nextDouble() - 0.2) * 5, (R.nextDouble() - 0.5) * 4);
-				Vec3 g = surf(l, o0.add((R.nextDouble() - 0.5) * 12, 0, (R.nextDouble() - 0.5) * 12));
-				Show.line(l, hoverAt.add(0, 5, 0), a.add(f.scale(1)), R.nextBoolean() ? Pal.PURPLE : Pal.RED, 0.14, 3);
-				Show.line(l, a, g.add(0, 0.2, 0), Pal.PURPLE, 0.1, 3);
-				Show.shake(l, o, 60, 0.3, 4);
+				Vec3 a = hands.add((R.nextDouble() - 0.5) * 3, (R.nextDouble()) * 6, (R.nextDouble() - 0.5) * 3);
+				Show.line(l, hands, a, R.nextBoolean() ? Pal.PURPLE : Pal.RED, 0.1, 3);
+				Show.shake(l, o, 50, 0.25, 4);
 			});
 		}
-		Sched.at(sv(l), 30, () -> {
+		// the cut: the sword swings forward and down
+		Sched.at(sv(l), 26, () -> {
+			Quat fwd = Quat.fromTo(new Vec3(1, 1, 0).normalize(), f);
+			sword.anim(1, 4, Xf.item(2.3).rot(fwd));
+			sword.moveTo(o.add(0, 1.6, 0).add(f.scale(1.4)));
 			snd(l, o, "boom_huge", 6.0, 0.6);
 			Compat.sfxSonic(l, o);
 			Show.slam(l, o, 140, 0xFF2040);
-			Show.glow(l, Show.GLOW_MORGAN, ground, f, 150);
-			Show.shake(l, o, 130, 2.0, 120);
-			// the column: black-red shell, white-hot core, red glow
-			Vec3 base = ground.add(0, -1, 0);
-			Show.pillar(l, base, Pal.DARK, 130, 20, 5, 80, 24);
-			Show.pillar(l, base.add(0, 0.2, 0), Pal.RED, 130, 12, 4, 80, 24);
-			Show.pillar(l, base.add(0, 0.4, 0), Pal.WHITE, 130, 5, 3, 80, 24);
-			Show.expandingSphere(l, ground.add(0, 5, 0), Pal.RED, 20, 8, 8, 20, 18);
-			Show.expandingSphere(l, ground.add(0, 5, 0), Pal.WHITE, 11, 5, 4, 12, -30);
-			// halo rings climbing the column
-			for (int k = 0; k < 6; k++) {
+			Show.shake(l, o, 130, 1.8, 90);
+			dmg(c, o.add(f.scale(40)), 40, dmg, 1.0);
+			trench(c, o.add(f.scale(26)), f, MORGAN_DIST - 30, 8.0, 34, dmg);
+			for (int k = 1; k <= 5; k++) {
 				final int kk = k;
-				Sched.at(sv(l), 3 + k * 6, () -> {
-					Show.ring(l, ground.add(0, 3 + kk * 8.0, 0), kk % 2 == 0 ? Pal.WHITE : Pal.PURPLE, 6, 26 + kk * 2, 22);
-					Show.ring(l, ground.add(0, 5 + kk * 8.0, 0), Pal.RED, 4, 20 + kk, 18);
-					snd(l, o, "whoosh", 3.0, 0.7 + kk * 0.06);
+				Sched.at(sv(l), 6 + kk * 6, () -> {
+					Vec3 e = surf(l, o.add(f.scale(24 + kk * 14)));
+					Terrain.fling(l, e, 14, 36, 1.3);
+					Show.shake(l, e, 80, 0.8, 8);
 				});
 			}
-			// ground bursts into cubes, trench ring, crater
-			Terrain.carve(l, c.p().getUUID(), Terrain.sphere(ground.add(0, -6, 0), 24), ground, 0.3, 1.4, 320);
-			Terrain.ringTrench(l, c.p().getUUID(), ground, 30, 12);
-			Terrain.fling(l, ground, 36, 200, 1.5);
-			Show.spikes(l, ground, 30, 26, 9, "obsidian", 60);
-			trench(c, o.add(f.scale(4)), f, 70, 9.0, 24, dmg);
-			Show.beam(l, ground.add(0, 6, 0), f, 80, 16, Pal.DARK, 4, 30, 14);
-			Show.beam(l, ground.add(0, 6.2, 0), f, 80, 7, Pal.RED, 4, 30, 14);
-			Show.beam(l, ground.add(0, 6.4, 0), f, 80, 2.5, Pal.WHITE, 4, 30, 14);
-			dmg(c, ground, 36, dmg, 1.0);
-			for (int k = 1; k <= 4; k++) {
-				final int kk = k;
-				Sched.at(sv(l), 8 + kk * 8, () -> {
-					Vec3 e = surf(l, o.add(f.scale(kk * 18)));
-					Terrain.fling(l, e, 16, 40, 1.4);
-					Show.shake(l, e, 80, 0.9, 8);
-				});
-			}
-			Sched.at(sv(l), 42, () -> {
-				Vec3 end = surf(l, o.add(f.scale(80)));
-				blast(c, end, 26, dmg, Pal.DARK, 1.0);
-				Show.expandingSphere(l, end.add(0, 8, 0), Pal.ORANGE, 24, 6, 6, 18, 20);
-				snd(l, end, "thunder", 5.0, 0.7);
-			});
+		});
+		Sched.at(sv(l), 64, () -> {
+			Vec3 end = surf(l, o.add(f.scale(MORGAN_DIST)));
+			blast(c, end, 30, dmg, Pal.DARK, 1.0);
+			Show.expandingSphere(l, end.add(0, 8, 0), Pal.ORANGE, 28, 6, 6, 20, 20);
+			Show.spikes(l, end, 28, 26, 10, "obsidian", 50);
+			snd(l, end, "thunder", 5.0, 0.7);
+			Show.glow(l, Show.GLOW_MORGAN + 1, end, f, 90);
 		});
 	}
 }

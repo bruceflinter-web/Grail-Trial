@@ -49,55 +49,63 @@ public final class GlowFx {
 			float t = (now - in.startNs()) / 50_000_000f; // ticks since start
 			ps.pushPose();
 			ps.translate(in.pos().x - cam.x, in.pos().y - cam.y, in.pos().z - cam.z);
-			if (in.kind() == 1) {
-				final float tt = t, yaw = in.yaw();
-				sub.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> morgan(pose, vc, tt, yaw));
-			}
+			final float tt = t, yaw = in.yaw();
+			if (in.kind() == 1) sub.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> morgan(pose, vc, tt, yaw));
+			else if (in.kind() == 2) sub.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> blastDome(pose, vc, tt));
 			ps.popPose();
 		}
 	}
 
 	/* ---------------- Excalibur Morgan ---------------- */
 
+	private static final float HANDS = 2.9f, SWING = 26f;
+
+	/** The blade of energy rising from her hands, then the beam after the cut. */
 	private static void morgan(PoseStack.Pose pose, VertexConsumer vc, float t, float yaw) {
-		float rise = smooth(t / 6f);
-		float fade = 1f - smooth((t - 70f) / 40f);
-		if (fade <= 0.01f) return;
-		float pulse = 0.9f + 0.1f * (float) Math.sin(t * 1.7f);
-		float H = 150f * rise;
-		float w = (float) (Math.sin(Math.min(1f, t / 8f) * Math.PI * 0.5));
-		// layered column: wide dark-red mantle, red body, white core, each fading towards the top
-		tube(pose, vc, 0, 0, 0, H, 17f * w * pulse, 0.35f, 0.0f, 0.55f, 0.38f * fade, 0.5f);
-		tube(pose, vc, 0, 0, 0, H, 11f * w * pulse, 1.0f, 0.02f, 0.08f, 0.62f * fade, 0.6f);
-		tube(pose, vc, 0, 0, 0, H, 5.5f * w, 1.0f, 0.35f, 0.25f, 0.6f * fade, 0.7f);
-		tube(pose, vc, 0, 0, 0, H, 2.0f * w, 1f, 0.95f, 0.9f, 0.9f * fade, 0.95f);
-		// ground flare disc
-		disc(pose, vc, 0.15f, 0, 34f * smooth(t / 10f), 1f, 0.15f, 0.2f, 0.35f * fade);
-		disc(pose, vc, 0.2f, 0, 18f * smooth(t / 8f), 1f, 0.8f, 0.8f, 0.5f * fade);
-		// halo rings climbing the column
-		for (int k = 0; k < 6; k++) {
-			float t0 = 3f + k * 6f;
-			float u = (t - t0) / 26f;
-			if (u < 0 || u > 1) continue;
-			float y = 3f + k * 8f + u * 18f;
-			float r = 8f + u * 20f;
-			float a = (1f - u) * fade;
-			ring(pose, vc, y, r, 1.1f + 0.8f * (1f - u), k % 2 == 0 ? 1f : 0.75f, k % 2 == 0 ? 1f : 0.45f, 1f, 0.8f * a);
-			ring(pose, vc, y + 2.5f, r * 0.7f, 0.8f, 1f, 0.2f, 0.3f, 0.6f * a);
+		float pulse = 0.92f + 0.08f * (float) Math.sin(t * 1.9f);
+		float rise = smooth(t / 14f);
+		float cut = smooth((t - SWING) / 5f);
+		float blade = rise * (1f - cut);
+		if (blade > 0.01f) {
+			float H = 80f * blade, w = Math.min(1f, t / 6f);
+			tube(pose, vc, 0, HANDS, 0, HANDS + H, 3.8f * w * pulse, 0.35f, 0.0f, 0.55f, 0.40f, 0.5f);
+			tube(pose, vc, 0, HANDS, 0, HANDS + H, 2.5f * w * pulse, 1.0f, 0.02f, 0.08f, 0.65f, 0.6f);
+			tube(pose, vc, 0, HANDS, 0, HANDS + H, 1.3f * w, 1.0f, 0.4f, 0.3f, 0.65f, 0.7f);
+			tube(pose, vc, 0, HANDS, 0, HANDS + H, 0.5f * w, 1f, 0.95f, 0.9f, 0.95f, 0.95f);
+			for (int k = 0; k < 5; k++) {
+				float u = ((t * 0.04f + k * 0.2f) % 1f);
+				ring(pose, vc, HANDS + 4f + u * H * 0.8f, 5f + u * 5f, 0.5f, k % 2 == 0 ? 1f : 0.7f, k % 2 == 0 ? 1f : 0.4f, 1f, 0.7f * (1f - u) * blade);
+			}
+			disc(pose, vc, 0.12f, 0, 11f * w, 1f, 0.1f, 0.2f, 0.45f);
 		}
-		// forward beam through the column, along the facing direction
-		float bs = smooth((t - 4f) / 8f);
-		if (bs > 0f) {
-			float len = 90f * bs;
+		if (cut > 0f) {
+			float fade = 1f - smooth((t - SWING - 40f) / 18f);
+			if (fade <= 0.01f) return;
 			float s = (float) Math.sin(yaw), c = (float) Math.cos(yaw);
-			// direction (dx,dz) = (-sin, cos)
-			beam(pose, vc, 6f, -s, c, len, 7f, 1f, 0.02f, 0.1f, 0.55f * fade);
-			beam(pose, vc, 6f, -s, c, len, 3.2f, 1f, 0.3f, 0.25f, 0.6f * fade);
-			beam(pose, vc, 6f, -s, c, len, 1.2f, 1f, 1f, 1f, 0.9f * fade);
+			float len = 110f * cut;
+			float th = 1f + 0.12f * (float) Math.sin(t * 2.3f);
+			beam(pose, vc, 1.6f, -s, c, len, 7f * th, 0.35f, 0.0f, 0.5f, 0.45f * fade);
+			beam(pose, vc, 1.6f, -s, c, len, 4.6f * th, 1f, 0.03f, 0.1f, 0.65f * fade);
+			beam(pose, vc, 1.6f, -s, c, len, 2.3f, 1f, 0.45f, 0.35f, 0.65f * fade);
+			beam(pose, vc, 1.6f, -s, c, len, 1.0f, 1f, 1f, 0.95f, 0.95f * fade);
+			float u = smooth((t - SWING) / 20f);
+			ring(pose, vc, 1.6f, 3f + 18f * u, 0.7f, 1f, 0.9f, 0.9f, 0.7f * (1f - u));
 		}
-		// dome
-		float d = smooth((t - 10f) / 18f);
-		if (d > 0f) dome(pose, vc, 38f * d, 1f, 0.2f, 0.3f, 0.22f * (1f - d * 0.5f) * fade);
+	}
+
+	/** The far blast: a fire dome and expanding rings where the beam lands. */
+	private static void blastDome(PoseStack.Pose pose, VertexConsumer vc, float t) {
+		float fade = 1f - smooth((t - 40f) / 45f);
+		if (fade <= 0.01f) return;
+		float d = smooth(t / 16f);
+		dome(pose, vc, 45f * d, 1f, 0.45f, 0.1f, 0.5f * fade);
+		dome(pose, vc, 30f * d, 1f, 0.85f, 0.4f, 0.55f * fade);
+		dome(pose, vc, 16f * d, 1f, 1f, 0.9f, 0.7f * fade);
+		disc(pose, vc, 0.3f, 0, 60f * d, 1f, 0.3f, 0.1f, 0.5f * fade);
+		for (int k = 0; k < 3; k++) {
+			float u = smooth((t - k * 5f) / 24f);
+			if (u > 0f && u < 1f) ring(pose, vc, 1.2f + k, 10f + 70f * u, 1.2f, 1f, 0.8f, 0.7f, 0.8f * (1f - u) * fade);
+		}
 	}
 
 	private static float smooth(float x) {
