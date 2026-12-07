@@ -8,7 +8,6 @@ import com.grailtrial.data.Servant;
 import com.grailtrial.data.ServantClass;
 import com.grailtrial.data.Servants;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -27,7 +26,7 @@ public class ServantSelectScreen extends Screen {
 	private static final int CARD_H = 34;
 	private static final int CARD_GAP = 4;
 
-	private final long openMs = Util.getMillis();
+	private final long openMs = System.currentTimeMillis();
 	private long lastFrameMs = openMs;
 
 	private ServantClass filter = null; // null = all
@@ -121,7 +120,7 @@ public class ServantSelectScreen extends Screen {
 			int idx = (int) ((my - bodyY - 4 + listScroll) / (CARD_H + CARD_GAP));
 			if (idx >= 0 && idx < vis.size()) {
 				Servant s = vis.get(idx);
-				long now = Util.getMillis();
+				long now = System.currentTimeMillis();
 				boolean dbl = s.id().equals(lastClickId) && now - lastClickMs < 380;
 				lastClickId = s.id();
 				lastClickMs = now;
@@ -200,7 +199,7 @@ public class ServantSelectScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
 		layout();
-		long now = Util.getMillis();
+		long now = System.currentTimeMillis();
 		float dt = Math.min(0.1f, (now - lastFrameMs) / 1000f);
 		lastFrameMs = now;
 		float open = Gfx.ease((now - openMs) / 300f);

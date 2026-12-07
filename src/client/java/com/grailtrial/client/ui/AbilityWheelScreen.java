@@ -6,7 +6,6 @@ import com.grailtrial.client.Inp;
 import com.grailtrial.client.Keys;
 import com.grailtrial.data.Ability;
 import com.grailtrial.data.Servant;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
@@ -27,14 +26,14 @@ public class AbilityWheelScreen extends Screen {
 	private static final double GAP = 0.04;
 
 	private final Servant servant;
-	private final long openMs = Util.getMillis();
+	private final long openMs = System.currentTimeMillis();
 	private final int n;
 	private final int[][][] slices;
 	private final int[][] disc;
 	private final int[][] rimInner;
 	private final int[][] rimOuter;
 	private final float[] hoverLerp;
-	private long lastFrameMs = Util.getMillis();
+	private long lastFrameMs = System.currentTimeMillis();
 	private int hovered = -1;
 
 	public AbilityWheelScreen(Servant servant) {
@@ -122,7 +121,7 @@ public class AbilityWheelScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-		long now = Util.getMillis();
+		long now = System.currentTimeMillis();
 		float dt = Math.min(0.1f, (now - lastFrameMs) / 1000f);
 		lastFrameMs = now;
 		float open = Gfx.ease((now - openMs) / 240f);

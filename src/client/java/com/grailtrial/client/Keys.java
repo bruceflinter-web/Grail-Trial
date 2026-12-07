@@ -30,7 +30,7 @@ public final class Keys {
 		int[] defaults = {
 				InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C,
 				InputConstants.KEY_V, InputConstants.KEY_B, InputConstants.KEY_N,
-				InputConstants.UNKNOWN.getValue(), InputConstants.UNKNOWN.getValue()
+				-1, -1
 		};
 		for (int i = 0; i < 8; i++) {
 			CAST[i] = reg("cast_" + (i + 1), defaults[i]);
@@ -39,7 +39,7 @@ public final class Keys {
 
 	private static KeyMapping reg(String name, int key) {
 		return KeyMappingHelper.registerKeyMapping(
-				new KeyMapping("key.grailtrial." + name, InputConstants.Type.KEYBOARD, key, CATEGORY));
+				new KeyMapping("key.grailtrial." + name, InputConstants.Type.KEYSYM, key, CATEGORY));
 	}
 
 	/** Short label for the HUD, e.g. "Z", or "-" when unbound. */

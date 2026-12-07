@@ -2,7 +2,6 @@ package com.grailtrial.client;
 
 import com.grailtrial.data.Servant;
 import com.grailtrial.data.Servants;
-import net.minecraft.Util;
 
 /** Client-side mirror of what the server told us. Purely cosmetic: the server is authoritative. */
 public final class ClientState {
@@ -32,20 +31,20 @@ public final class ClientState {
 
 	public static void startCooldown(int slot, int ticks) {
 		if (slot < 0 || slot >= 8) return;
-		long now = Util.getMillis();
+		long now = System.currentTimeMillis();
 		CD_START[slot] = now;
 		CD_END[slot] = now + ticks * 50L;
 	}
 
 	public static void banner(int slot) {
 		bannerSlot = slot;
-		bannerMs = Util.getMillis();
+		bannerMs = System.currentTimeMillis();
 	}
 
 	/** 1.0 right after casting, falling to 0.0 when ready. */
 	public static float cdFraction(int slot) {
 		if (slot < 0 || slot >= 8) return 0f;
-		long now = Util.getMillis();
+		long now = System.currentTimeMillis();
 		if (CD_END[slot] <= now) return 0f;
 		long total = Math.max(1, CD_END[slot] - CD_START[slot]);
 		return (CD_END[slot] - now) / (float) total;
@@ -53,7 +52,7 @@ public final class ClientState {
 
 	public static double cdSeconds(int slot) {
 		if (slot < 0 || slot >= 8) return 0;
-		return Math.max(0, CD_END[slot] - Util.getMillis()) / 1000.0;
+		return Math.max(0, CD_END[slot] - System.currentTimeMillis()) / 1000.0;
 	}
 
 	public static void reset() {

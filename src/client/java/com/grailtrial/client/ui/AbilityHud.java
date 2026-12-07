@@ -4,7 +4,6 @@ import com.grailtrial.client.ClientState;
 import com.grailtrial.client.Keys;
 import com.grailtrial.data.Ability;
 import com.grailtrial.data.Servant;
-import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -20,14 +19,14 @@ public final class AbilityHud {
 
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker tracker) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.options.hideGui) return;
+		if (mc.player == null) return;
 		Servant s = ClientState.servant();
 		if (s == null) return;
 
 		Font font = mc.font;
 		int w = mc.getWindow().getGuiScaledWidth();
 		int h = mc.getWindow().getGuiScaledHeight();
-		long now = Util.getMillis();
+		long now = System.currentTimeMillis();
 
 		drawFlash(g, s, w, h, now);
 		drawSlots(g, font, s, w, h, now);
