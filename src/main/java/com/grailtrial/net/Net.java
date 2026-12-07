@@ -40,6 +40,18 @@ public final class Net {
 		}
 	}
 
+	/** Variant request: a form id picks that form (variant wheel); an empty id with dir=+1/-1 cycles through the forms. */
+	public record VariantC2S(String formId, int dir) implements CustomPacketPayload {
+		public static final Type<VariantC2S> TYPE = new Type<>(GrailTrial.id("variant"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, VariantC2S> CODEC =
+				StreamCodec.composite(ByteBufCodecs.STRING_UTF8, VariantC2S::formId, ByteBufCodecs.VAR_INT, VariantC2S::dir, VariantC2S::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	/* ------------------------------- server -> client ------------------------------- */
 
 	/** Tells a client which Servant they are (empty string = none). */
@@ -110,6 +122,7 @@ public final class Net {
 	public static void registerCommon() {
 		PayloadTypeRegistry.serverboundPlay().register(SelectServantC2S.TYPE, SelectServantC2S.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CastAbilityC2S.TYPE, CastAbilityC2S.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(VariantC2S.TYPE, VariantC2S.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ServantSyncS2C.TYPE, ServantSyncS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SkinSyncS2C.TYPE, SkinSyncS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownS2C.TYPE, CooldownS2C.CODEC);
@@ -118,6 +131,8 @@ public final class Net {
 
 		ServerPlayNetworking.registerGlobalReceiver(SelectServantC2S.TYPE,
 				(payload, context) -> ServerLogic.select(context.player(), payload.servantId()));
+		ServerPlayNetworking.registerGlobalReceiver(VariantC2S.TYPE,
+				(payload, context) -> ServerLogic.variant(context.player(), payload.formId(), payload.dir()));
 		ServerPlayNetworking.registerGlobalReceiver(CastAbilityC2S.TYPE,
 				(payload, context) -> ServerLogic.cast(context.player(), payload.slot()));
 	}

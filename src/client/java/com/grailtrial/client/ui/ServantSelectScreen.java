@@ -2,6 +2,7 @@ package com.grailtrial.client.ui;
 
 import com.grailtrial.client.CastHelper;
 import com.grailtrial.client.ClientState;
+import com.grailtrial.client.Keys;
 import com.grailtrial.client.Inp;
 import com.grailtrial.data.Ability;
 import com.grailtrial.data.Servant;
@@ -39,7 +40,10 @@ public class ServantSelectScreen extends Screen {
 	private String lastClickId = "";
 
 	private final float[] cardHover = new float[Servants.ALL.size()];
-	private final float[] tabHover = new float[ServantClass.values().length + 1];
+	/** Class tabs: only classes that have a base Servant in the picker. */
+	private static final ServantClass[] TABS = java.util.Arrays.stream(ServantClass.values()).filter(c -> c != ServantClass.AVENGER).toArray(ServantClass[]::new);
+
+	private final float[] tabHover = new float[TABS.length + 1];
 	private float bindHover = 0f;
 	private float closeHover = 0f;
 
@@ -50,7 +54,7 @@ public class ServantSelectScreen extends Screen {
 	public ServantSelectScreen() {
 		super(Component.literal("Holy Grail"));
 		Servant current = ClientState.servant();
-		this.selected = current != null ? current : Servants.ALL.get(0);
+		this.selected = current != null ? Servants.get(current.group()) : Servants.PICKABLE.get(0);
 	}
 
 	@Override
@@ -83,7 +87,7 @@ public class ServantSelectScreen extends Screen {
 
 	private List<Servant> visible() {
 		List<Servant> out = new ArrayList<>();
-		for (Servant s : Servants.ALL) if (filter == null || s.cls() == filter) out.add(s);
+		for (Servant s : Servants.PICKABLE) if (filter == null || s.cls() == filter) out.add(s);
 		return out;
 	}
 
@@ -101,9 +105,9 @@ public class ServantSelectScreen extends Screen {
 		if (Inp.button(event) != 0) return super.mouseClicked(event, doubleClick);
 
 		// class tabs
-		for (int i = 0; i <= ServantClass.values().length; i++) {
+		for (int i = 0; i <= TABS.length; i++) {
 			if (in(mx, my, tabX, bodyY + i * 22, tabW, 20)) {
-				filter = i == 0 ? null : ServantClass.values()[i - 1];
+				filter = i == 0 ? null : TABS[i - 1];
 				listScroll = 0;
 				List<Servant> vis = visible();
 				if (!vis.contains(selected) && !vis.isEmpty()) {
@@ -241,7 +245,7 @@ public class ServantSelectScreen extends Screen {
 	}
 
 	private void drawTabs(GuiGraphicsExtractor g, int mx, int my, float dt, float open, int by) {
-		ServantClass[] cls = ServantClass.values();
+		ServantClass[] cls = TABS;
 		for (int i = 0; i <= cls.length; i++) {
 			int y = by + i * 22;
 			boolean active = i == 0 ? filter == null : filter == cls[i - 1];
@@ -316,6 +320,18 @@ public class ServantSelectScreen extends Screen {
 
 		for (String line : Gfx.wrap(font, s.flavor(), w)) {
 			Gfx.text(g, font, line, x, y, Gfx.argb(a, 0x8E97AD), false);
+			y += 10;
+		}
+		java.util.List<Servant> forms = Servants.formsOf(s.group());
+		if (forms.size() > 1) {
+			StringBuilder sb = new StringBuilder("FORMS: ");
+			for (int fi = 0; fi < forms.size(); fi++) sb.append(fi == 0 ? "" : " / ").append(forms.get(fi).form());
+			for (String line : Gfx.wrap(font, sb.toString(), w)) {
+				Gfx.text(g, font, line, x, y, Gfx.argb(a, Gfx.GOLD), false);
+				y += 10;
+			}
+			Gfx.text(g, font, "Cycle in-game with " + Keys.VARIANT_CYCLE.getTranslatedKeyMessage().getString() + ", hold "
+					+ Keys.VARIANT_WHEEL.getTranslatedKeyMessage().getString() + " for the form wheel.", x, y, Gfx.argb(a, 0x8E97AD), false);
 			y += 10;
 		}
 		y += 6;

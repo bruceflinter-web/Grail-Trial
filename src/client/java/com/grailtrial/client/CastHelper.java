@@ -41,6 +41,37 @@ public final class CastHelper {
 		mc.gui.setScreen(new AbilityWheelScreen(s));
 	}
 
+	/** Cycle to the next (dir=+1) or previous (-1) form of the current character. */
+	public static void cycleForm(int dir) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		if (ClientState.servant() == null) {
+			mc.player.sendSystemMessage(Component.translatable("message.grailtrial.no_servant"));
+			return;
+		}
+		ClientPlayNetworking.send(new Net.VariantC2S("", dir));
+	}
+
+	public static void pickForm(String formId) {
+		ClientPlayNetworking.send(new Net.VariantC2S(formId, 0));
+	}
+
+	public static void openFormWheel() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		Servant s = ClientState.servant();
+		if (s == null) {
+			mc.player.sendSystemMessage(Component.translatable("message.grailtrial.no_servant"));
+			return;
+		}
+		java.util.List<Servant> forms = com.grailtrial.data.Servants.formsOf(s.group());
+		if (forms.size() < 2) {
+			mc.player.sendSystemMessage(Component.translatable("message.grailtrial.no_variants", s.name()));
+			return;
+		}
+		mc.gui.setScreen(new com.grailtrial.client.ui.VariantWheelScreen(forms, s));
+	}
+
 	public static void openSelect() {
 		Minecraft.getInstance().gui.setScreen(new ServantSelectScreen());
 	}

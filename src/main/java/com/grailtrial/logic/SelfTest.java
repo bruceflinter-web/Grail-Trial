@@ -90,6 +90,26 @@ final class SelfTest {
 			}
 		}
 		final int totalCasts = total;
+		// form-change test: every character with variants cycles to its next form
+		java.util.Set<String> seen = new java.util.HashSet<>();
+		for (Servant sv : Servants.ALL) {
+			if (!sv.isBase() || !seen.add(sv.group())) continue;
+			java.util.List<Servant> forms = Servants.formsOf(sv.group());
+			if (forms.size() < 2) continue;
+			final Servant base = sv;
+			final String expect = forms.get(1).id();
+			Sched.at(server, t, () -> {
+				reposition(level, fp);
+				ServerLogic.select(fp, base.id());
+				ServerLogic.variant(fp, "", 1);
+			});
+			Sched.at(server, t + 40, () -> {
+				String now = ServerLogic.servantOf(fp);
+				GrailTrial.LOGGER.info("SELFTEST transform {} -> {} (expected {})", base.id(), now, expect);
+				if (!expect.equals(now)) ServerLogic.FAILS.add("transform " + base.id() + " ended as " + now + " expected " + expect);
+			});
+			t += 110;
+		}
 		Sched.at(server, t + 200, () -> {
 			int leftovers = 0;
 			for (Entity e : level.getAllEntities()) if (e.entityTags().contains(Disp.TAG)) leftovers++;

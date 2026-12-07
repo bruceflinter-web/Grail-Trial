@@ -16,9 +16,9 @@ PALS = {
     "blue": 0x5FA8FF, "cyan": 0x4FE0D0, "green": 0x7BE07B, "white": 0xF5F5FF, "dark": 0x7A2FD0,
 }
 CLASS_COLORS = {"SABER": 0x5B9BFF, "ARCHER": 0xE5604D, "LANCER": 0x3FC7E8, "RIDER": 0xD08BF0,
-                "CASTER": 0x8F7BFF, "ASSASSIN": 0x9AA3B8, "BERSERKER": 0xE8843A, "RULER": 0xF3E7A8}
+                "CASTER": 0x8F7BFF, "ASSASSIN": 0x9AA3B8, "BERSERKER": 0xE8843A, "RULER": 0xF3E7A8, "AVENGER": 0xC2283C}
 CLASS_GLYPH = {"SABER": "sword", "ARCHER": "bow", "LANCER": "spear", "RIDER": "wings",
-               "CASTER": "rune", "ASSASSIN": "dagger", "BERSERKER": "axe", "RULER": "banner"}
+               "CASTER": "rune", "ASSASSIN": "dagger", "BERSERKER": "axe", "RULER": "banner", "AVENGER": "flame"}
 
 
 def rgb(c): return ((c >> 16) & 255, (c >> 8) & 255, c & 255)
@@ -641,7 +641,7 @@ def initial_badge(text, base, size=96):
 def parse_servants():
     src = open(JAVA, encoding="utf-8").read()
     servants = []
-    for m in re.finditer(r'list\.add\(s\("([a-z_]+)",\s*"([^"]+)",\s*"([^"]*)",\s*ServantClass\.([A-Z]+),(.*?)\)\);\n', src, re.S):
+    for m in re.finditer(r'list\.add\([sv]\("([a-z_]+)",\s*(?:"[a-z_]+",\s*"[^"]*",\s*)?"([^"]+)",\s*"([^"]*)",\s*ServantClass\.([A-Z]+),(.*?)\)\);\n', src, re.S):
         sid, name, title, cls, body = m.groups()
         abil = re.findall(r'a\("([a-z_]+)",\s*"[^"]*",\s*"[^"]*",\s*\d+,\s*(0x[0-9A-Fa-f]+)', body)
         servants.append((sid, name, cls, [(a, int(c, 16)) for a, c in abil]))
@@ -656,6 +656,8 @@ def gen_icons():
     for sid, name, cls, abil in servants:
         ccol = CLASS_COLORS[cls]
         # servant crest: class glyph on a ring, first-letter-free so it is generic art
+        if abil and sid.count("_") and any(sid.startswith(o[0] + "_") for o in servants if o[0] != sid):
+            ccol = abil[-1][1]
         crest = render_icon(CLASS_GLYPH[cls], ccol, 64)
         save(crest, "textures/gui/servant", sid + ".png")
         save(render_icon(CLASS_GLYPH[cls], ccol, 32), "textures/gui/servant32", sid + ".png")

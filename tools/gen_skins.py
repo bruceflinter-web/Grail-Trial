@@ -129,6 +129,22 @@ SERVANTS = [
  dict(id="jeanne", skin=0xFFE2D2, hair=0xF2E2A0, eye=0x6A8ADA, a=0x2E4FA8, b=0xF8F8FF, c=0xE0B84A, boots=0x8A90A8, armor=0xAEB8CC, style="tail", tail=True, hairlen=12, skirt=0x2E4FA8),
 ]
 
+SERVANTS += [
+ dict(id="artoria_alter", skin=0xE8D4C8, hair=0xD8D0A0, eye=0xE0B020, a=0x1E1E28, b=0x3A2A5A, c=0x8A3FD0, boots=0x1E1E28, armor=0x3A3A4A, style="tail", tail=True, hairlen=6, skirt=0x14141C, pauldron=0x3A3A4A),
+ dict(id="artoria_lancer", skin=0xFFE2CC, hair=0xF6E6A0, eye=0x2FA06B, a=0xF6F0E0, b=0x2A3F6A, c=0xE8C050, boots=0xE8C050, armor=0xF2E8C8, style="tail", tail=True, hairlen=10, coat=0xF6F0E0, pauldron=0xE8C050),
+ dict(id="artoria_lily", skin=0xFFE8D6, hair=0xF8E8A0, eye=0x3F9FD0, a=0xFFFFFF, b=0x5A8AD8, c=0xE8C050, boots=0xC8D0E0, style="short", skirt=0xFFFFFF, buckle=False),
+ dict(id="nero_bride", skin=0xFFE0CC, hair=0xF0D878, eye=0x2FA06B, a=0xF8F4F0, b=0xFFFFFF, c=0xFF8FB0, boots=0xF8F4F0, style="short", skirt=0xF8F4F0, crown=0xFF8FB0, coat=0xFFE6F0),
+ dict(id="nero_caster", skin=0xFFE0CC, hair=0xF0D878, eye=0x2FA06B, a=0xFFC040, b=0xC8201E, c=0xFFF0A0, boots=0xC8201E, style="short", skirt=0xE8A020, crown=0xFFE060, coat=0xC8201E),
+ dict(id="gilgamesh_caster", skin=0xF2CFA8, hair=0xF2E4A0, eye=0xC8281E, a=0xF2F0E8, b=0x2A6A8A, c=0xD8A93A, boots=0xD8A93A, coat=0xF2F0E8, crown=0xE8B93A, style="short"),
+ dict(id="gilgamesh_child", skin=0xF8D8B0, hair=0xF2E4A0, eye=0xC8281E, a=0xE8B93A, b=0xF2F0E8, c=0xC8201E, boots=0xC8A030, style="short", skirt=0xC8201E),
+ dict(id="emiya_assassin", skin=0xE0B890, hair=0xE8E8EC, eye=0x808890, a=0x2A2A32, b=0x14141C, c=0xC02A2A, boots=0x14141C, hood=0x2A2A32, mask=0x1A1A22, gloves=0x14141C, buckle=False),
+ dict(id="emiya_alter", skin=0xC8A888, hair=0xE8E8EC, eye=0xE0B020, a=0x14141C, b=0x2A2A32, c=0xA02030, boots=0x14141C, armor=0x3A3A44, coat=0x14141C, pauldron=0xA02030),
+ dict(id="cu_chulainn_alter", skin=0xC8A090, hair=0x1A1A38, eye=0xE02A4A, a=0x1E1830, b=0x2A1E4A, c=0x8A5FF0, boots=0x14141C, gloves=0x1A1428, style="tail", tail=True, hairlen=10, armor=0x3A2A5A, pauldron=0x3A2A5A, horns=0x6A3FD0),
+ dict(id="cu_chulainn_caster", skin=0xF2CFB0, hair=0x1E4FB8, eye=0xC8281E, a=0x2F7A5A, b=0xE8E0C8, c=0xD8B84A, boots=0x6A4A2A, hood=0x2F7A5A, coat=0x2F7A5A, buckle=True),
+ dict(id="scathach_skadi", skin=0xF8E4E0, hair=0x9AD0F0, eye=0xE06A7A, a=0xF0F8FF, b=0x6AA8D8, c=0xFFFFFF, boots=0x6AA8D8, style="long", hairlen=16, coat=0xE8F4FF, crown=0xBFEFFF),
+ dict(id="medusa_lancer", skin=0xF2D8E0, hair=0x8A4FD0, eye=0xE8A8FF, a=0xF0E8F8, b=0x5A2A8A, c=0xE8C050, boots=0x5A2A8A, style="long", hairlen=20, armor=0xE8C050, crown=0xE8C050),
+ dict(id="jeanne_alter", skin=0xE8D4D0, hair=0xF2F0E8, eye=0xE0A020, a=0x14141C, b=0x6A1020, c=0xE02A1A, boots=0x14141C, style="tail", tail=True, hairlen=12, armor=0x2A2A32, coat=0x14141C, pauldron=0x6A1020),
+]
 if __name__ == "__main__":
     for p in SERVANTS:
         make(p).save(os.path.join(OUT, p["id"] + ".png"))

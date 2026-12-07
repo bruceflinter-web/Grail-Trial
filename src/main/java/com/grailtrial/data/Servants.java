@@ -40,7 +40,23 @@ public final class Servants {
 
 	private static Servant s(String id, String name, String title, ServantClass cls, String flavor, Ability... abilities) {
 		if (abilities.length > 8) throw new IllegalArgumentException(id + " has more than 8 abilities");
-		return new Servant(id, name, title, cls, cls.color, flavor, List.of(abilities));
+		return new Servant(id, id, "Base", name, title, cls, cls.color, flavor, List.of(abilities));
+	}
+
+	/** A variant form of an existing Servant: same character, own skin, own kit. */
+	private static Servant v(String id, String group, String form, String name, String title, ServantClass cls, String flavor, Ability... abilities) {
+		if (abilities.length > 8) throw new IllegalArgumentException(id + " has more than 8 abilities");
+		return new Servant(id, group, form, name, title, cls, cls.color, flavor, List.of(abilities));
+	}
+
+	/** Only base forms: what the Servant picker lists. */
+	public static final List<Servant> PICKABLE;
+
+	/** All forms of a character, base first. */
+	public static List<Servant> formsOf(String group) {
+		List<Servant> out = new ArrayList<>();
+		for (Servant sv : ALL) if (sv.group().equals(group)) out.add(sv);
+		return out;
 	}
 
 	static {
@@ -272,7 +288,210 @@ public final class Servants {
 						c -> { dash(c, 1.7, 7f, 0xFFFFFF); slash(c, 4.5, 130, 8f, 0.9, 0xFFFFFF); })
 		));
 
+		/* ===================================================================================================================== */
+		/*  VARIANT FORMS - same character, own skin and kit. Cycle with the variant key or hold it for the variant wheel.      */
+		/* ===================================================================================================================== */
+
+		list.add(v("artoria_alter", "artoria", "Alter", "Artoria Alter", "Dark Pendragon", ServantClass.SABER,
+				"Corrupted by black mana, her blade hungers.",
+				a("dark_wave", "Dark Wave", "A wide wave of black mana tears the ground apart.", 9, 0x6A2FB0,
+						c -> Ults.groundWave(c, 0x6A2FB0, 44, 2.8, 22f, 2.8, false)),
+				a("vortigern", "Vortigern", "A savage charge wreathed in dark flame that craters everything ahead.", 18, 0xB0183A,
+						c -> Ults.rampage(c, 0xB0183A, 3.0, 22f, 8.0)),
+				a("prana_surge", "Prana Surge", "Black prana detonates around you. Strength and Speed.", 16, 0x7A3FD0,
+						c -> { nova(c, 10, 12f, 1.8, 0x7A3FD0); self(c, STRENGTH, 12, 2); self(c, SPEED, 12, 1); aura(c, 0x7A3FD0, 40); }),
+				a("corrupted_grail", "Corruption", "Rot spreads through nearby foes: Wither and Weakness.", 24, 0x3A1A5A,
+						c -> { foes(c, 12, WITHER, 6, 1); foes(c, 12, WEAKNESS, 10, 1); aura(c, 0x3A1A5A, 40); }),
+				a("abyss_break", "Abyss Break", "A black hole of cursed mana drags the battlefield into itself.", 45, 0x4A1F80,
+						c -> Ults.blackHole(c, 11, 30, 70, 34f, 0x4A1F80))
+		));
+
+		list.add(v("artoria_lancer", "artoria", "Lancer", "Artoria Lancer", "Lion King", ServantClass.LANCER,
+				"The spear that holds the end of the world together.",
+				a("lance_thrust", "Lance Thrust", "Lunge and run a foe through.", 6, 0xFFF0C0,
+						c -> { dash(c, 1.8, 9f, 0xFFF0C0); beam(c, 9, 1.2, 14f, 0xFFF0C0, 0); }),
+				a("lions_roar", "Lion's Roar", "A radiant roar staggers everything near you.", 18, 0xFFE08A,
+						c -> { nova(c, 10, 9f, 2.0, 0xFFE08A); stun(c, 10, 3, 0xFFE08A); }),
+				a("mantle_of_light", "Mantle of Light", "Resistance, Strength and Absorption.", 30, 0xFFF6D0,
+						c -> { self(c, RESISTANCE, 14, 1); self(c, STRENGTH, 14, 1); self(c, ABSORPTION, 14, 2); dome(c, 0xFFF6D0); }),
+				a("rhongomyniad", "Rhongomyniad", "A spear of light bores through the land and detonates in a colossal blast.", 32, 0xFFF3C8,
+						c -> Ults.drill(c, 0xFFF3C8, 4.5, 100, 48f, 2.2, 11.0, 16)),
+				a("tower_of_the_end", "Tower of the End", "A pillar of the lion's light ends the world beneath your target.", 60, 0xFFF9DC,
+						c -> Ults.supernova(c, 15, 50, 70f, 0xFFF9DC, 50))
+		));
+
+		list.add(v("artoria_lily", "artoria", "Lily", "Artoria Lily", "Young Swordswoman", ServantClass.SABER,
+				"A bright beginning, still learning her sword.",
+				a("dandelion_gust", "Dandelion Gust", "Five bright petals fly forward.", 7, 0xFFF2A0,
+						c -> fan(c, 5, 36, 2.4, 22, 6f, 0.8, 0, false, 0xFFF2A0)),
+				a("spring_step", "Spring Step", "A light leap and a clean slam.", 10, 0xBFF2C0,
+						c -> leapSlam(c, 1.2, 0.8, 6.5, 11f, 0xBFF2C0)),
+				a("bright_spirit", "Bright Spirit", "Heal and regenerate.", 28, 0xFFFFFF,
+						c -> { heal(c, 12f); self(c, REGENERATION, 10, 1); dome(c, 0xFFFFFF); }),
+				a("lily_bloom", "Lily Bloom", "Spires of white flowers burst from the ground.", 16, 0xFFD6F0,
+						c -> erupt(c, 9, 12, 10f, 0xFFD6F0)),
+				a("sword_of_dawn", "Sword of Dawn", "A bright blade of morning light.", 30, 0xBFF0FF,
+						c -> Ults.swordBeam(c, "minecraft:iron_sword", 60, 2.0, 30f, 0xBFF0FF, 20))
+		));
+
+		list.add(v("nero_bride", "nero", "Bride", "Nero Bride", "Bride of Roses", ServantClass.SABER,
+				"A radiant vow, sealed with fire and petals.",
+				a("rose_storm", "Rose Storm", "Crimson spires of petals tear up the ground.", 14, 0xFF6FA0,
+						c -> erupt(c, 10, 14, 12f, 0xFF6FA0)),
+				a("wedding_bell", "Wedding Bell", "A chiming wave heals allies and knocks back foes.", 24, 0xFFE6F0,
+						c -> { nova(c, 9, 7f, 1.5, 0xFFE6F0); team(c, 12, REGENERATION, 10, 1); heal(c, 6f); }),
+				a("aisle_dash", "Aisle Dash", "Sweep forward in a flurry of petals.", 7, 0xFFC0D8,
+						c -> { dash(c, 1.8, 8f, 0xFFC0D8); slash(c, 4.5, 140, 8f, 0.8, 0xFFC0D8); }),
+				a("vow_of_flame", "Vow of Flame", "A ring of white fire and a surge of strength.", 28, 0xFFB7A0,
+						c -> { nova(c, 9, 10f, 1.4, 0xFFB7A0); burn(c, 9, 4); self(c, STRENGTH, 12, 1); }),
+				a("fiat_amor", "Fiat Amor", "A blooming star of rose-white light.", 55, 0xFF8FB8,
+						c -> Ults.supernova(c, 12, 38, 58f, 0xFF8FB8, 42))
+		));
+
+		list.add(v("nero_caster", "nero", "Caster", "Nero Caster", "Empress of the Stage", ServantClass.CASTER,
+				"Every battle is a performance.",
+				a("stage_lights", "Stage Lights", "Dazzle foes: Glowing and Blindness.", 20, 0xFFE27A,
+						c -> { foes(c, 20, GLOWING, 10, 0); foes(c, 12, BLINDNESS, 4, 0); aura(c, 0xFFE27A, 40); }),
+				a("fiery_applause", "Fiery Applause", "Pillars of fire rise across the stage.", 14, 0xFF8A3D,
+						c -> { erupt(c, 10, 14, 12f, 0xFF8A3D); burn(c, 10, 4); }),
+				a("aurea_concerto", "Aurea Concerto", "A golden rain of notes.", 26, 0xFFD84A,
+						c -> volley(c, 36, 8f, 10.0, 0xFFD84A)),
+				a("encore", "Encore", "Allies gain Strength and Speed; you heal.", 30, 0xFFC0E0,
+						c -> { team(c, 14, STRENGTH, 18, 1); team(c, 14, SPEED, 18, 1); heal(c, 8f); aura(c, 0xFFC0E0, 40); }),
+				a("domus_aurea", "Domus Aurea", "The theatre rises: a golden sun that scorches the arena.", 60, 0xFFB347,
+						c -> Ults.supernova(c, 14, 40, 62f, 0xFFB347, 46))
+		));
+
+		list.add(v("gilgamesh_caster", "gilgamesh", "Caster", "Gilgamesh Caster", "Wise King of Uruk", ServantClass.CASTER,
+				"The king who kept his vault shut and his mind open.",
+				a("uruk_wall", "Wall of Uruk", "A ring of golden walls: absorption and resistance.", 34, 0xFFD84A,
+						c -> { self(c, ABSORPTION, 20, 3); self(c, RESISTANCE, 10, 1); Ults.ward(c, 0xFFD84A, 6, 8); }),
+				a("tablet_of_destiny", "Tablet of Destiny", "Chains of fate drag foes together and hold them.", 22, 0xB8FFD0,
+						c -> { pull(c, 13, 1.0, 0xB8FFD0); stun(c, 12, 5, 0xB8FFD0); }),
+				a("eas_preface", "Ea's Preface", "A fan of golden spears.", 12, 0xFFE27A,
+						c -> fan(c, 7, 50, 2.6, 28, 8f, 0.9, 0, false, 0xFFE27A)),
+				a("wisdom_of_kings", "Wisdom of Kings", "Allies gain Strength, Speed and Resistance.", 32, 0xFFF1A8,
+						c -> { team(c, 14, STRENGTH, 20, 1); team(c, 14, SPEED, 20, 0); team(c, 14, RESISTANCE, 20, 0); dome(c, 0xFFF1A8); }),
+				a("uruk_rain", "Rain of Uruk", "The sky itself opens: a vast storm of golden weapons.", 55, 0xFFD84A,
+						c -> volley(c, 70, 12f, 14.0, 0xFFD84A))
+		));
+
+		list.add(v("gilgamesh_child", "gilgamesh", "Child", "Gilgamesh (Child)", "Boy King", ServantClass.ARCHER,
+				"Small, smug and still absurdly well armed.",
+				a("little_gate", "Little Gate", "A modest gate and a cheeky volley.", 8, 0xFFD84A,
+						c -> volley(c, 18, 6f, 6.0, 0xFFD84A)),
+				a("princely_dash", "Princely Dash", "A quick dash and a cut.", 6, 0xFFE9A8,
+						c -> { dash(c, 1.6, 6f, 0xFFE9A8); slash(c, 3.5, 100, 6f, 0.6, 0xFFE9A8); }),
+				a("royal_tantrum", "Royal Tantrum", "A stomp that rocks the ground.", 16, 0xFFB84A,
+						c -> nova(c, 8, 9f, 1.8, 0xFFB84A)),
+				a("treasure_chest", "Treasure Chest", "Absorption and Regeneration.", 30, 0xFFF3B0,
+						c -> { self(c, ABSORPTION, 15, 2); self(c, REGENERATION, 10, 1); dome(c, 0xFFF3B0); }),
+				a("young_ea", "Young Ea", "A small, surprisingly angry rupture.", 36, 0xFF5050,
+						c -> Ults.swordBeam(c, "minecraft:iron_sword", 70, 2.4, 34f, 0xFF5050, 26))
+		));
+
+		list.add(v("emiya_assassin", "emiya", "Assassin", "Emiya Assassin", "Blade in the Dark", ServantClass.ASSASSIN,
+				"A quiet killer with a quiet clock.",
+				a("time_alter", "Time Alter", "Haste, Speed and Strength for a short burst.", 22, 0xFF8A8A,
+						c -> { self(c, HASTE, 10, 2); self(c, SPEED, 10, 2); self(c, STRENGTH, 10, 1); aura(c, 0xFF8A8A, 40); }),
+				a("throwing_knives", "Throwing Knives", "Six knives in a tight fan.", 7, 0xE0E0F0,
+						c -> fan(c, 6, 34, 2.6, 26, 7f, 0.8, 0, false, 0xE0E0F0)),
+				a("shadow_blink", "Shadow Blink", "Slip forward and vanish briefly.", 9, 0x8A2A2A,
+						c -> { blink(c, 16, 0x8A2A2A); self(c, INVISIBILITY, 3, 0); }),
+				a("bloodied_edge", "Bloodied Edge", "Two quick crimson arcs.", 8, 0xC02A2A,
+						c -> { slash(c, 4.0, 150, 9f, 0.6, 0xC02A2A); Sched.at(c.server(), 4, () -> slash(c, 4.0, 150, 9f, 0.6, 0xC02A2A)); }),
+				a("jailing_edge", "Jailing Edge", "A wave of dark steel sweeps the ground.", 28, 0xD04040,
+						c -> Ults.groundWave(c, 0xD04040, 40, 3.0, 28f, 3.0, false))
+		));
+
+		list.add(v("emiya_alter", "emiya", "Alter", "Emiya Alter", "Black Guardian", ServantClass.ARCHER,
+				"What remains when the ideal burns out.",
+				a("dark_projection", "Dark Projection", "A field of tainted blades falls from above.", 24, 0xA02030,
+						c -> volley(c, 40, 10f, 12.0, 0xA02030)),
+				a("marked_blades", "Marked Blades", "Mark foes and fire a seeking fan.", 14, 0xFF6A6A,
+						c -> { foes(c, 24, GLOWING, 8, 0); fan(c, 5, 30, 2.6, 30, 8f, 0.8, 0, false, 0xFF6A6A); }),
+				a("void_shield", "Void Shield", "A shield of dead light: Absorption and Resistance.", 34, 0xB0B0C0,
+						c -> { self(c, ABSORPTION, 18, 3); self(c, RESISTANCE, 10, 1); Ults.ward(c, 0xB0B0C0, 5, 8); }),
+				a("dark_caladbolg", "Dark Caladbolg", "A black screw-sword that drills the land and detonates.", 22, 0x701028,
+						c -> Ults.drill(c, 0x701028, 3.4, 80, 34f, 1.8, 7.0, 10))
+		));
+
+		list.add(v("cu_chulainn_alter", "cu_chulainn", "Alter", "Cú Chulainn Alter", "Beast of the Wild", ServantClass.BERSERKER,
+				"A hound with nothing left but the hunt.",
+				a("wicked_rush", "Wicked Rush", "A snarling dash.", 6, 0x6A3FD0,
+						c -> { dash(c, 2.0, 10f, 0x6A3FD0); slash(c, 4.0, 120, 8f, 1.0, 0x6A3FD0); }),
+				a("beast_howl", "Beast Howl", "A howl that shakes the land and staggers foes.", 20, 0x8A5FF0,
+						c -> { nova(c, 11, 8f, 2.0, 0x8A5FF0); stun(c, 11, 4, 0x8A5FF0); }),
+				a("bloodlust", "Bloodlust", "Strength III, Speed II.", 28, 0xC02A5A,
+						c -> { self(c, STRENGTH, 14, 2); self(c, SPEED, 14, 1); aura(c, 0xC02A5A, 50); }),
+				a("cursed_thorn", "Cursed Thorn", "A barbed spear drills through anything.", 20, 0x4A1A5A,
+						c -> Ults.drill(c, 0x4A1A5A, 3.8, 80, 32f, 1.5, 6.0, 8)),
+				a("ruin_charge", "Ruin Charge", "A reckless charge that leaves a crater in its wake.", 36, 0xE02A4A,
+						c -> Ults.rampage(c, 0xE02A4A, 3.4, 26f, 9.0))
+		));
+
+		list.add(v("cu_chulainn_caster", "cu_chulainn", "Caster", "Cú Chulainn Caster", "Druid of the Wicker", ServantClass.CASTER,
+				"Runes in one hand and a staff in the other.",
+				a("rune_stones", "Rune Stones", "Three flaming rune bolts.", 8, 0xFF9A3D,
+						c -> { for (int i = 0; i < 3; i++) Sched.at(c.server(), i * 3, () -> bolt(c, 2.4, 40, 8f, 0.9, 2.2, false, 0xFF9A3D)); }),
+				a("frost_rune", "Frost Rune", "Foes are chilled: heavy Slowness and Weakness.", 18, 0x9FE3FF,
+						c -> { foes(c, 12, SLOWNESS, 8, 3); foes(c, 12, WEAKNESS, 8, 1); aura(c, 0x9FE3FF, 40); }),
+				a("arrow_ward", "Protection from Arrows", "A rune ward: Absorption and Resistance.", 32, 0x7FD4FF,
+						c -> { self(c, ABSORPTION, 18, 3); self(c, RESISTANCE, 10, 1); Ults.ward(c, 0x7FD4FF, 7, 8); }),
+				a("wicker_cage", "Wicker Cage", "A towering cage of fire erupts from the earth.", 26, 0xFF8A2A,
+						c -> { erupt(c, 11, 16, 14f, 0xFF8A2A); burn(c, 11, 5); }),
+				a("wicker_man", "Wicker Man", "A colossal pyre-giant: the arena burns.", 55, 0xFF6A1A,
+						c -> Ults.supernova(c, 13, 38, 60f, 0xFF6A1A, 44))
+		));
+
+		list.add(v("scathach_skadi", "scathach", "Skadi", "Scáthach-Skadi", "Queen of Winter", ServantClass.CASTER,
+				"The Land of Shadows, frozen over.",
+				a("frost_spears", "Frost Spears", "A rain of ice spears.", 18, 0x9FE3FF,
+						c -> volley(c, 36, 9f, 10.0, 0x9FE3FF)),
+				a("blizzard_gate", "Blizzard Gate", "Step through the snow.", 8, 0xCFF5FF,
+						c -> { blink(c, 18, 0xCFF5FF); aura(c, 0xCFF5FF, 20); }),
+				a("glacial_wall", "Glacial Wall", "Walls of ice: Absorption and Resistance.", 32, 0xBFEFFF,
+						c -> { self(c, ABSORPTION, 18, 3); self(c, RESISTANCE, 10, 1); Ults.ward(c, 0xBFEFFF, 8, 8); }),
+				a("rune_of_winter", "Rune of Winter", "Foes freeze: Slowness, Weakness and Mining Fatigue.", 20, 0xAEE3FF,
+						c -> { foes(c, 14, SLOWNESS, 8, 3); foes(c, 14, WEAKNESS, 8, 1); stun(c, 14, 3, 0xAEE3FF); }),
+				a("absolute_zero", "Absolute Zero", "The sky itself freezes: a vast icy detonation.", 55, 0xBFEFFF,
+						c -> Ults.supernova(c, 14, 40, 60f, 0xBFEFFF, 44))
+		));
+
+		list.add(v("medusa_lancer", "medusa", "Lancer", "Medusa Lancer", "Goddess of the Gorgon", ServantClass.LANCER,
+				"A monstrous beauty with a spear for a promise.",
+				a("serpent_dash", "Serpent Dash", "Strike like a snake.", 6, 0xB87AFF,
+						c -> { dash(c, 1.8, 9f, 0xB87AFF); beam(c, 8, 1.0, 11f, 0xB87AFF, 0); }),
+				a("hair_whip", "Hair Whip", "A wide lashing sweep.", 9, 0x9A5FE0,
+						c -> slash(c, 6.0, 220, 12f, 1.2, 0x9A5FE0)),
+				a("gorgon_stare", "Gorgon Stare", "Petrify nearby foes with Slowness and Blindness.", 22, 0xD2A8FF,
+						c -> { foes(c, 14, SLOWNESS, 6, 5); foes(c, 14, BLINDNESS, 4, 0); stun(c, 14, 3, 0xD2A8FF); }),
+				a("spear_of_ruin", "Spear of Ruin", "A heavy spear that bores a tunnel and detonates.", 22, 0xC47DFF,
+						c -> Ults.drill(c, 0xC47DFF, 4.0, 90, 40f, 1.8, 8.5, 12)),
+				a("eurybia_descent", "Eurybia Descent", "A titanic leap from above: a crater the size of a house.", 40, 0xE7C8FF,
+						c -> leapSlam(c, 1.6, 1.4, 11, 30f, 0xE7C8FF))
+		));
+
+		list.add(v("jeanne_alter", "jeanne", "Alter", "Jeanne d'Arc Alter", "Dragon Witch", ServantClass.AVENGER,
+				"Hatred that learned to fly a banner.",
+				a("witch_flame", "Dragon Witch's Flame", "A rolling wave of black flame scorches the ground.", 9, 0xFF3B1F,
+						c -> Ults.groundWave(c, 0xFF3B1F, 40, 2.6, 22f, 2.8, true)),
+				a("black_flag_charge", "Black Flag Charge", "Charge with the cursed banner.", 8, 0xB02020,
+						c -> { dash(c, 1.9, 9f, 0xB02020); slash(c, 5.0, 150, 10f, 1.0, 0xB02020); }),
+				a("vengeful_pyre", "Vengeful Pyre", "Pillars of black fire stab up from the ground.", 18, 0xFF5A1F,
+						c -> { erupt(c, 11, 14, 14f, 0xFF5A1F); burn(c, 11, 5); }),
+				a("cursed_banner", "Cursed Banner", "Foes are cursed: Weakness and Wither.", 24, 0x701020,
+						c -> { foes(c, 14, WEAKNESS, 10, 1); foes(c, 14, WITHER, 5, 1); aura(c, 0x701020, 40); }),
+				a("hate_inferno", "Hate Inferno", "A vast storm of black lightning and fire.", 45, 0xFF2A1A,
+						c -> { Ults.lightningStorm(c, 0xFF2A1A, 14, 16, 16f, true); burn(c, 12, 5); }),
+				a("grondement", "Le Grondement de la Haine", "A hate-star detonates over your foes.", 60, 0xE0201A,
+						c -> Ults.supernova(c, 14, 42, 64f, 0xE0201A, 46))
+		));
+
 		ALL = Collections.unmodifiableList(list);
 		for (Servant sv : ALL) BY_ID.put(sv.id(), sv);
+		List<Servant> pick = new ArrayList<>();
+		for (Servant sv : ALL) if (sv.isBase()) pick.add(sv);
+		PICKABLE = Collections.unmodifiableList(pick);
 	}
 }

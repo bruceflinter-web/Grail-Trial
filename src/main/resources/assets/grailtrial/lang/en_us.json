@@ -8,8 +8,14 @@
   "message.grailtrial.given": "A Holy Grail appears in your hands.",
   "message.grailtrial.no_servant": "No Servant bound yet. Right-click the Holy Grail to choose one.",
 
+  "message.grailtrial.no_variants": "%s has no other forms.",
+  "message.grailtrial.variant_cooldown": "Your form is still settling. Wait a moment.",
+  "message.grailtrial.transformed": "Transformed: %s (%s).",
+
   "key.category.grailtrial.main": "Grail Trial",
   "key.grailtrial.wheel": "Open Ability Wheel",
+  "key.grailtrial.variant_cycle": "Cycle Form (variant)",
+  "key.grailtrial.variant_wheel": "Hold: Form Wheel (variants)",
   "key.grailtrial.select": "Open Servant Select",
   "key.grailtrial.cast_1": "Cast Ability 1",
   "key.grailtrial.cast_2": "Cast Ability 2",

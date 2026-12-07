@@ -189,7 +189,8 @@ public class AbilityWheelScreen extends Screen {
 
 		// centre disc
 		Gfx.runs(g, disc, cx, cy, 0, 0, Gfx.argb((int) (235 * open), 0x0A0D18));
-		String cls = servant.cls().label.toUpperCase();
+		String cls = servant.cls().label.toUpperCase() + (servant.isBase() ? "" : " - " + servant.form().toUpperCase());
+		cls = Gfx.fit(font, cls, R_IN * 2 - 14);
 		String first = servant.name().split(" ")[0];
 		if (hovered >= 0) {
 			Ability h = servant.abilities().get(hovered);

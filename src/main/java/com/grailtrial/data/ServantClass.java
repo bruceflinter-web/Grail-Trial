@@ -8,7 +8,8 @@ public enum ServantClass {
 	CASTER("Caster", "CAS", 0x8F7BFF),
 	ASSASSIN("Assassin", "ASN", 0x9AA3B8),
 	BERSERKER("Berserker", "BSK", 0xE8843A),
-	RULER("Ruler", "RUL", 0xF3E7A8);
+	RULER("Ruler", "RUL", 0xF3E7A8),
+	AVENGER("Avenger", "AVG", 0xC2283C);
 
 	public final String label;
 	public final String abbr;

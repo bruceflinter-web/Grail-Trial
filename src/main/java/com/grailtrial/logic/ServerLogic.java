@@ -77,6 +77,54 @@ public final class ServerLogic {
 		}
 	}
 
+	private static final Map<UUID, Long> TRANSFORM_END = new HashMap<>();
+	private static final Map<UUID, Long> VARIANT_READY = new HashMap<>();
+	/** Seconds between form changes, so the cinematic cannot be spammed. */
+	private static final int VARIANT_COOLDOWN_TICKS = 100;
+
+	/** Switch form within the character you are bound to. {@code formId} picks one; otherwise {@code dir} cycles. */
+	public static void variant(ServerPlayer p, String formId, int dir) {
+		String sid = SERVANT.get(p.getUUID());
+		if (sid == null || !(p.level() instanceof ServerLevel level) || p.isSpectator() || !p.isAlive()) return;
+		Servant cur = Servants.get(sid);
+		if (cur == null) return;
+		java.util.List<Servant> forms = Servants.formsOf(cur.group());
+		if (forms.size() < 2) {
+			p.sendSystemMessage(Component.translatable("message.grailtrial.no_variants", cur.name()));
+			return;
+		}
+		Servant target = null;
+		if (formId != null && !formId.isEmpty()) {
+			target = Servants.get(formId);
+			if (target == null || !target.group().equals(cur.group())) return;
+		} else {
+			int i = forms.indexOf(cur);
+			int step = dir < 0 ? -1 : 1;
+			target = forms.get(((i + step) % forms.size() + forms.size()) % forms.size());
+		}
+		if (target.id().equals(cur.id())) return;
+		if (Config.get().requireGrailToSwitch && !p.isCreative() && !holdsGrail(p)) {
+			p.sendSystemMessage(Component.translatable("message.grailtrial.need_grail"));
+			return;
+		}
+		long now = level.getServer().getTickCount();
+		if (TRANSFORM_END.getOrDefault(p.getUUID(), 0L) > now) return;
+		if (VARIANT_READY.getOrDefault(p.getUUID(), 0L) > now) {
+			p.sendSystemMessage(Component.translatable("message.grailtrial.variant_cooldown"));
+			return;
+		}
+		TRANSFORM_END.put(p.getUUID(), now + Transform.TOTAL);
+		VARIANT_READY.put(p.getUUID(), now + VARIANT_COOLDOWN_TICKS);
+		final Servant to = target;
+		Transform.play(p, level, cur, to, () -> {
+			SERVANT.put(p.getUUID(), to.id());
+			COOLDOWN_END.remove(p.getUUID());
+			ServerPlayNetworking.send(p, new Net.ServantSyncS2C(to.id()));
+			broadcastSkin(p, to.id());
+			p.sendSystemMessage(Component.translatable("message.grailtrial.transformed", to.name(), to.cls().label));
+		});
+	}
+
 	/** Everyone on the server sees this player wearing the Servant's skin (client-side override; no real skin data is touched). */
 	private static void broadcastSkin(ServerPlayer p, String servantId) {
 		if (!Config.get().servantSkins) return;
@@ -91,6 +139,7 @@ public final class ServerLogic {
 		if (s == null || slot < 0 || slot >= s.abilities().size()) return;
 		if (p.isSpectator() || !p.isAlive()) return;
 		if (!(p.level() instanceof ServerLevel level)) return;
+		if (TRANSFORM_END.getOrDefault(p.getUUID(), 0L) > level.getServer().getTickCount()) return; // mid-transformation
 
 		Ability a = s.abilities().get(slot);
 		long now = level.getServer().getTickCount();
@@ -157,6 +206,8 @@ public final class ServerLogic {
 			Sched.clear();
 			SERVANT.clear();
 			COOLDOWN_END.clear();
+			TRANSFORM_END.clear();
+			VARIANT_READY.clear();
 		});
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

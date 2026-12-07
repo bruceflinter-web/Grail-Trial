@@ -16,6 +16,8 @@ public final class Keys {
 
 	public static KeyMapping WHEEL;
 	public static KeyMapping SELECT;
+	public static KeyMapping VARIANT_CYCLE;
+	public static KeyMapping VARIANT_WHEEL;
 	public static final KeyMapping[] CAST = new KeyMapping[8];
 
 	/** Number keys used inside the wheel (slot 1..8). */
@@ -27,6 +29,8 @@ public final class Keys {
 	public static void register() {
 		WHEEL = reg("wheel", InputConstants.KEY_R);
 		SELECT = reg("select", InputConstants.KEY_G);
+		VARIANT_CYCLE = reg("variant_cycle", InputConstants.KEY_Y);
+		VARIANT_WHEEL = reg("variant_wheel", InputConstants.KEY_H);
 		int[] defaults = {
 				InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C,
 				InputConstants.KEY_V, InputConstants.KEY_B, InputConstants.KEY_N,
