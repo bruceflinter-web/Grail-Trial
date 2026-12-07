@@ -33,8 +33,8 @@ public class GrailClientTest implements FabricClientGameTest {
 				ctx.waitTicks(60);
 				cam(ctx, CameraType.THIRD_PERSON_BACK);
 				as(sp, "grail ult");
-				for (int i = 1; i <= 14; i++) {
-					ctx.waitTicks(i == 1 ? 60 : 6);
+				for (int i = 1; i <= 20; i++) {
+					ctx.waitTicks(i == 1 ? 6 : 8);
 					ctx.takeScreenshot("cine_" + id + "_" + (i < 10 ? "0" : "") + i);
 				}
 				ctx.waitTicks(80);
