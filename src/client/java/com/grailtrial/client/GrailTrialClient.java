@@ -1,0 +1,51 @@
+package com.grailtrial.client;
+
+import com.grailtrial.ClientHooks;
+import com.grailtrial.GrailTrial;
+import com.grailtrial.client.ui.AbilityHud;
+import com.grailtrial.net.Net;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.Minecraft;
+
+/** Client entrypoint: key bindings, packet receivers, HUD overlay, and the Holy Grail's right-click hook. */
+public class GrailTrialClient implements ClientModInitializer {
+	@Override
+	public void onInitializeClient() {
+		Keys.register();
+
+		ClientHooks.openServantSelect = CastHelper::openSelect;
+
+		ClientPlayNetworking.registerGlobalReceiver(Net.ServantSyncS2C.TYPE,
+				(payload, context) -> ClientState.setServant(payload.servantId()));
+		ClientPlayNetworking.registerGlobalReceiver(Net.CooldownS2C.TYPE,
+				(payload, context) -> ClientState.startCooldown(payload.slot(), payload.ticks()));
+		ClientPlayNetworking.registerGlobalReceiver(Net.CastFxS2C.TYPE,
+				(payload, context) -> ClientState.banner(payload.slot()));
+
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientState.reset());
+
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, GrailTrial.id("ability_hud"), AbilityHud::extract);
+
+		ClientTickEvents.END_CLIENT_TICK.register(GrailTrialClient::tick);
+	}
+
+	private static void tick(Minecraft mc) {
+		if (mc.player == null) return;
+
+		// only react to keys when no screen is open (screens handle their own keys)
+		if (mc.gui.screen() == null) {
+			while (Keys.SELECT.consumeClick()) CastHelper.openSelect();
+			while (Keys.WHEEL.consumeClick()) CastHelper.openWheel();
+		}
+		for (int i = 0; i < Keys.CAST.length; i++) {
+			while (Keys.CAST[i].consumeClick()) {
+				if (mc.gui.screen() == null) CastHelper.cast(i);
+			}
+		}
+	}
+}
