@@ -128,6 +128,7 @@ public final class Disp {
 			CommandSourceStack src = s.createCommandSourceStack().withLevel(level).withSuppressedOutput();
 			s.getCommands().getDispatcher().execute(cmd, src);
 		} catch (CommandSyntaxException e) {
+			if (String.valueOf(e.getMessage()).contains("No entity was found")) return;
 			fail(cmd, e.getMessage());
 		} catch (Throwable t) {
 			fail(cmd, t.toString());

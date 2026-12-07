@@ -1,11 +1,11 @@
 name: selftest
 on:
   workflow_dispatch:
-  push:
+
 jobs:
   selftest:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

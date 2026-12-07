@@ -29,6 +29,22 @@ final class SelfTest {
 
 	private static void start(MinecraftServer server) {
 		GrailTrial.LOGGER.info("SELFTEST starting");
+		final Thread serverThread = Thread.currentThread();
+		Thread wd = new Thread(() -> {
+			StackTraceElement[] last = null;
+			while (true) {
+				try { Thread.sleep(15000); } catch (InterruptedException e) { return; }
+				StackTraceElement[] now = serverThread.getStackTrace();
+				if (last != null && java.util.Arrays.equals(last, now) && now.length > 0) {
+					StringBuilder sb = new StringBuilder("SELFTEST WATCHDOG server thread stuck at:");
+					for (int i = 0; i < Math.min(now.length, 25); i++) sb.append("\n    at ").append(now[i]);
+					GrailTrial.LOGGER.info(sb.toString());
+				}
+				last = now;
+			}
+		}, "selftest-watchdog");
+		wd.setDaemon(true);
+		wd.start();
 		Config.get().requireGrailToSwitch = false;
 		ServerLevel level = server.overworld();
 		for (int cx = -5; cx <= 5; cx++) for (int cz = -5; cz <= 5; cz++) level.setChunkForced(cx, cz, true);
