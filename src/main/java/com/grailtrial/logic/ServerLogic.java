@@ -145,7 +145,10 @@ public final class ServerLogic {
 		Ability a = s.abilities().get(slot);
 		long now = level.getServer().getTickCount();
 		long[] ends = COOLDOWN_END.computeIfAbsent(p.getUUID(), k -> new long[8]);
-		if (ends[slot] > now) return; // still cooling down: ignore (client also shows this)
+		if (ends[slot] > now) { // still cooling down: tell the client the real remaining time so its display can't drift
+			ServerPlayNetworking.send(p, new Net.CooldownS2C(slot, (int) (ends[slot] - now)));
+			return;
+		}
 
 		int cdTicks = (int) Math.max(1, Math.round(a.cooldownTicks() * Config.get().cooldownMultiplier));
 		ends[slot] = now + cdTicks;

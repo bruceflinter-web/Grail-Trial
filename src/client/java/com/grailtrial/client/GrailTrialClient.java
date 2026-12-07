@@ -57,6 +57,7 @@ public class GrailTrialClient implements ClientModInitializer {
 	private static void tick(Minecraft mc) {
 		ClientFx.tick(mc);
 		ClientCutscene.tick(mc);
+		if (mc.player != null && !mc.isPaused()) ClientState.tickCooldowns();
 		if (mc.player == null) return;
 
 		// only react to keys when no screen is open (screens handle their own keys)
