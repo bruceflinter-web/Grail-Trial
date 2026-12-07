@@ -29,7 +29,6 @@ public class GrailClientTest implements FabricClientGameTest {
 			for (String id : ults) {
 				sp.getServer().runCommand("tp @a " + (n++ * 160) + " 120 0 0 8");
 				ctx.waitTicks(80);
-				sp.getServer().runCommand("gamemode survival @a");
 				sp.getServer().runCommand("execute as @a at @s positioned over motion_blocking run tp @s ~ ~ ~ 0 8");
 				ctx.waitTicks(20);
 				as(sp, "servant " + id);
