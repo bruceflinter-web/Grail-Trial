@@ -13,11 +13,13 @@ jobs:
       - run: gradle build --no-daemon -x test
       - name: javap
         run: |
-          J=$(find ~/.gradle/caches/fabric-loom -name "minecraft-clientOnly*.jar" -o -name "minecraft-merged*.jar" | grep -v sources | head -5)
-          echo "JARS: $J"
-          for j in $J; do
-            for c in net.minecraft.world.entity.player.PlayerSkin net.minecraft.client.player.AbstractClientPlayer net.minecraft.client.resources.PlayerSkin net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.entity.player.PlayerRenderer net.minecraft.client.resources.SkinManager; do
-              echo "=== $c in $j"; javap -p -cp $j $c 2>&1 | head -60
-            done
+          J=""
+          for f in $(find ~/.gradle .gradle -name "*.jar" -size +5M 2>/dev/null | grep -v sources); do
+            if unzip -l "$f" 2>/dev/null | grep -q "net/minecraft/client/player/AbstractClientPlayer.class"; then J="$f"; break; fi
           done
-          find ~/.gradle/caches/fabric-loom -name "*.jar" | head -20
+          echo "JAR: $J"
+          for c in net.minecraft.world.entity.player.PlayerSkin net.minecraft.client.player.AbstractClientPlayer net.minecraft.client.resources.SkinManager; do
+            echo "=== $c"; javap -p -cp "$J" $c 2>&1 | head -70
+          done
+          echo "=== skin-ish classes"
+          unzip -l "$J" | grep -iE "skin|PlayerRenderer|AvatarRenderer|PlayerModel|AvatarRenderState|PlayerRenderState" | awk '{print $4}' | head -60
