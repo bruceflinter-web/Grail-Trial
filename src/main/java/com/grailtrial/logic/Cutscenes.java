@@ -114,11 +114,8 @@ public final class Cutscenes {
 		return s.replace("\\", "\\\\").replace("\"", "\\\"");
 	}
 
+	/** The big vanilla title overlapped the cutscene; the move name is shown by the HUD banner instead. */
 	private static void title(ServerLevel l, ServerPlayer p, String main, String sub, int color) {
-		String who = p.getScoreboardName();
-		Disp.run(l, "title " + who + " times 4 38 10");
-		Disp.run(l, "title " + who + " subtitle {\"text\":\"" + esc(sub) + "\",\"color\":\"white\",\"italic\":true}");
-		Disp.run(l, "title " + who + " title {\"text\":\"" + esc(main) + "\",\"color\":\"" + hex(color) + "\",\"bold\":true}");
 	}
 
 	/**
@@ -207,11 +204,6 @@ public final class Cutscenes {
 
 		// --- screen ---
 		title(l, p, a.name(), in.line1, a.color());
-		Sched.at(l.getServer(), 22, () -> {
-			if (p.isRemoved()) return;
-			Disp.run(l, "title " + p.getScoreboardName() + " subtitle {\"text\":\"" + esc(in.line2) + "\",\"color\":\"white\",\"italic\":true}");
-			Disp.run(l, "title " + p.getScoreboardName() + " title {\"text\":\"" + esc(a.name()) + "\",\"color\":\"" + hex(a.color()) + "\",\"bold\":true}");
-		});
 		Show.bars(p, total + 4);
 		Show.tint(p, a.color(), 30);
 		Show.flash(p, 0xFFFFFF, 5);
