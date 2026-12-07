@@ -69,11 +69,19 @@ public final class ServerLogic {
 		SERVANT.put(p.getUUID(), s.id());
 		COOLDOWN_END.remove(p.getUUID());
 		ServerPlayNetworking.send(p, new Net.ServantSyncS2C(s.id()));
+		broadcastSkin(p, s.id());
 		p.sendSystemMessage(Component.translatable("message.grailtrial.bound", s.name(), s.cls().label));
 
 		if (p.level() instanceof ServerLevel level) {
 			summonFx(level, p, s.color());
 		}
+	}
+
+	/** Everyone on the server sees this player wearing the Servant's skin (client-side override; no real skin data is touched). */
+	private static void broadcastSkin(ServerPlayer p, String servantId) {
+		if (!Config.get().servantSkins) return;
+		Net.SkinSyncS2C pkt = new Net.SkinSyncS2C(p.getUUID().toString(), servantId);
+		for (ServerPlayer o : p.level().getServer().getPlayerList().getPlayers()) ServerPlayNetworking.send(o, pkt);
 	}
 
 	public static void cast(ServerPlayer p, int slot) {
@@ -155,6 +163,13 @@ public final class ServerLogic {
 			ServerPlayer p = handler.getPlayer();
 			String sid = SERVANT.get(p.getUUID());
 			if (sid != null) ServerPlayNetworking.send(p, new Net.ServantSyncS2C(sid));
+			if (Config.get().servantSkins) {
+				// the joiner learns everyone's skin, everyone learns the joiner's
+				for (Map.Entry<UUID, String> e : SERVANT.entrySet()) {
+					ServerPlayNetworking.send(p, new Net.SkinSyncS2C(e.getKey().toString(), e.getValue()));
+				}
+				if (sid != null) broadcastSkin(p, sid);
+			}
 			if (Config.get().giveGrailOnJoin && !carriesGrail(p)) {
 				p.getInventory().add(new ItemStack(ModItems.HOLY_GRAIL));
 			}

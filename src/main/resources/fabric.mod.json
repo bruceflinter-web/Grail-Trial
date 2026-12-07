@@ -9,6 +9,7 @@
   "license": "MIT",
   "icon": "assets/grailtrial/icon.png",
   "environment": "*",
+  "mixins": [{ "config": "grailtrial.client.mixins.json", "environment": "client" }],
   "entrypoints": {
     "main": ["com.grailtrial.GrailTrial"],
     "client": ["com.grailtrial.client.GrailTrialClient"]

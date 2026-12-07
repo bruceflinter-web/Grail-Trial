@@ -34,6 +34,8 @@ public final class Config {
 	public boolean debris = true;
 	/** Camera shake, flashes and cinematic bars sent to nearby players. */
 	public boolean cameraShake = true;
+	/** Show every player in their chosen Servant's skin (client-side override). */
+	public boolean servantSkins = true;
 
 	private static Config instance = new Config();
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

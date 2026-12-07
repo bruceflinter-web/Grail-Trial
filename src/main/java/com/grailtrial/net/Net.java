@@ -54,6 +54,18 @@ public final class Net {
 		}
 	}
 
+	/** Tells every client which Servant skin a player should wear (empty string = their normal skin). */
+	public record SkinSyncS2C(String playerUuid, String servantId) implements CustomPacketPayload {
+		public static final Type<SkinSyncS2C> TYPE = new Type<>(GrailTrial.id("skin_sync"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SkinSyncS2C> CODEC =
+				StreamCodec.composite(ByteBufCodecs.STRING_UTF8, SkinSyncS2C::playerUuid, ByteBufCodecs.STRING_UTF8, SkinSyncS2C::servantId, SkinSyncS2C::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public record CooldownS2C(int slot, int ticks) implements CustomPacketPayload {
 		public static final Type<CooldownS2C> TYPE = new Type<>(GrailTrial.id("cooldown"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, CooldownS2C> CODEC =
@@ -99,6 +111,7 @@ public final class Net {
 		PayloadTypeRegistry.serverboundPlay().register(SelectServantC2S.TYPE, SelectServantC2S.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CastAbilityC2S.TYPE, CastAbilityC2S.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ServantSyncS2C.TYPE, ServantSyncS2C.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SkinSyncS2C.TYPE, SkinSyncS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownS2C.TYPE, CooldownS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CastFxS2C.TYPE, CastFxS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(FxS2C.TYPE, FxS2C.CODEC);

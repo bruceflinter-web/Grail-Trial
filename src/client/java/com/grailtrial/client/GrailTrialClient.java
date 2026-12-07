@@ -22,6 +22,8 @@ public class GrailTrialClient implements ClientModInitializer {
 
 		ClientPlayNetworking.registerGlobalReceiver(Net.ServantSyncS2C.TYPE,
 				(payload, context) -> ClientState.setServant(payload.servantId()));
+		ClientPlayNetworking.registerGlobalReceiver(Net.SkinSyncS2C.TYPE,
+				(payload, context) -> ClientSkins.set(payload.playerUuid(), payload.servantId()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.CooldownS2C.TYPE,
 				(payload, context) -> ClientState.startCooldown(payload.slot(), payload.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.CastFxS2C.TYPE,
@@ -33,6 +35,7 @@ public class GrailTrialClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientState.reset();
 			ClientFx.reset();
+			ClientSkins.reset();
 		});
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, GrailTrial.id("ability_hud"), AbilityHud::extract);
