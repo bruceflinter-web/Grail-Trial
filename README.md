@@ -106,3 +106,14 @@ Paste the compiler errors to Claude and they can be fixed in minutes.
 ## Servant skins (v1.2)
 
 Picking a Servant also changes your avatar: every player on the server sees you wearing that Servant's outfit (14 original pixel-art skins, `tools/gen_skins.py`). It is a client-side visual override, so your real Minecraft skin is never touched and comes back if you leave the server. Turn it off for everyone with `"servantSkins": false` in `config/grailtrial.json`.
+
+## Forms / variants (v1.3)
+
+Most characters now have extra forms with their own skin and their own kit (14 new forms, 70 new abilities): Artoria (Alter, Lancer, Lily), Nero (Bride, Caster), Gilgamesh (Caster, Child), Emiya (Assassin, Alter), Cu Chulainn (Alter, Caster), Scathach (Skadi), Medusa (Lancer) and Jeanne (Alter, an Avenger).
+
+- **Y**: cycle to the next form.
+- **Hold H**: form wheel. Point at a form and let go to transform (clicking a slice also works).
+- Both keys are rebindable under Options > Controls > Grail Trial.
+- Changing form plays a transformation cinematic (rune circles, a pillar of light, a white-out, a shockwave) and swaps your skin and abilities at the flash. There is a short cooldown so it cannot be spammed.
+- The Servant picker lists the base characters; their forms are shown in the detail pane.
+- Skins are regenerated with `python3 tools/gen_skins.py`, icons with `python3 tools/gen_assets.py`.
