@@ -1,0 +1,41 @@
+name: clienttest
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        default: gametest
+permissions:
+  contents: write
+jobs:
+  clienttest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 9.6.0 }
+      - name: Software GL
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libxrandr2 libxxf86vm1 libxcursor1 libxi6 libopenal1 mesa-vulkan-drivers
+      - name: Run client game tests
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+          MESA_GL_VERSION_OVERRIDE: "4.5"
+          MESA_GLSL_VERSION_OVERRIDE: "450"
+        run: xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest --no-daemon 2>&1 | tee clienttest.log; true
+      - name: Result
+        if: always()
+        run: |
+          grep -E "ERROR|Exception|FAIL|error:|Screenshot|screenshot|Caused" clienttest.log | head -60 || true
+          find . -name "*.png" -path "*screenshots*" | head -20
+      - name: Publish screenshots to a branch
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && find . -path "*screenshots*" -name "*.png" -exec cp {} /tmp/shots/ \; || true
+          tail -150 clienttest.log > /tmp/shots/log.txt || true
+          git config user.name ci && git config user.email ci@example.com
+          git checkout --orphan shots && git rm -rf . -q && cp /tmp/shots/* . 2>/dev/null; git add -A && git commit -q -m "screenshots" && git push -f origin shots
