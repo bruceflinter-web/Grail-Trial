@@ -19,7 +19,7 @@ public class GrailClientTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext ctx) {
 		try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
 			sp.getServer().runCommand("gamemode creative @a");
-			sp.getServer().runCommand("time set noon");
+			sp.getServer().runCommand("time set midnight");
 			sp.getServer().runCommand("tp @a 0 120 0 0 8");
 			ctx.waitTicks(200);
 
@@ -34,7 +34,7 @@ public class GrailClientTest implements FabricClientGameTest {
 				cam(ctx, CameraType.THIRD_PERSON_BACK);
 				as(sp, "grail ult");
 				for (int i = 1; i <= 14; i++) {
-					ctx.waitTicks(i == 1 ? 50 : 8);
+					ctx.waitTicks(i == 1 ? 60 : 6);
 					ctx.takeScreenshot("cine_" + id + "_" + (i < 10 ? "0" : "") + i);
 				}
 				ctx.waitTicks(80);
