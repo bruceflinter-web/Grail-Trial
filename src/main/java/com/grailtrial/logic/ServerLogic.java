@@ -38,6 +38,7 @@ import java.util.UUID;
 public final class ServerLogic {
 	private ServerLogic() {}
 
+	public static final java.util.List<String> FAILS = new java.util.ArrayList<>();
 	private static final Map<UUID, String> SERVANT = new HashMap<>();
 	private static final Map<UUID, long[]> COOLDOWN_END = new HashMap<>();
 
@@ -96,6 +97,7 @@ public final class ServerLogic {
 			a.cast().run(new Fx.Ctx(p, level, level.getServer()));
 		} catch (Throwable t) {
 			GrailTrial.LOGGER.error("Ability {} failed", a.id(), t);
+			FAILS.add(a.id() + ": " + t);
 		}
 		ServerPlayNetworking.send(p, new Net.CooldownS2C(slot, cdTicks));
 		ServerPlayNetworking.send(p, new Net.CastFxS2C(slot));
@@ -128,6 +130,7 @@ public final class ServerLogic {
 	/* ----------------------------------- events ----------------------------------- */
 
 	public static void registerEvents() {
+		if (System.getenv("GRAILTRIAL_SELFTEST") != null) SelfTest.register();
 		ServerTickEvents.END_SERVER_TICK.register(Sched::tick);
 
 		ServerLifecycleEvents.SERVER_STARTED.register(Disp::purge);

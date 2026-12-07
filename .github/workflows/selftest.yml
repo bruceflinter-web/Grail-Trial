@@ -1,0 +1,31 @@
+name: selftest
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.6.0
+      - name: Prepare headless server
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nspawn-protection=0\nmax-tick-time=-1\nview-distance=6\nspawn-monsters=false\nmotd=selftest\n' > run/server.properties
+      - name: Boot server and cast every ability
+        env:
+          GRAILTRIAL_SELFTEST: "1"
+        run: gradle runServer --no-daemon 2>&1 | tee selftest.log
+      - name: Result
+        if: always()
+        run: grep -E "SELFTEST|FX command failed|Ability .* failed|Exception" selftest.log | head -300 || true
+      - name: Fail if self-test failed
+        run: grep -q "SELFTEST PASS" selftest.log

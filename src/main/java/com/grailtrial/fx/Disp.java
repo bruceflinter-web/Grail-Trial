@@ -1,6 +1,7 @@
 package com.grailtrial.fx;
 
 import com.grailtrial.GrailTrial;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.grailtrial.logic.Sched;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
@@ -8,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -117,13 +119,27 @@ public final class Disp {
 
 	/* ------------------------------ plumbing ------------------------------ */
 
-	static void run(ServerLevel level, String cmd) {
+	/** Command failures seen so far (also used by the CI self-test). */
+	public static final List<String> FAILURES = new ArrayList<>();
+
+	public static void run(ServerLevel level, String cmd) {
 		try {
 			MinecraftServer s = level.getServer();
 			CommandSourceStack src = s.createCommandSourceStack().withLevel(level).withSuppressedOutput();
-			s.getCommands().performPrefixedCommand(src, cmd);
+			s.getCommands().getDispatcher().execute(cmd, src);
+		} catch (CommandSyntaxException e) {
+			fail(cmd, e.getMessage());
 		} catch (Throwable t) {
-			GrailTrial.LOGGER.warn("FX command failed: {}", cmd, t);
+			fail(cmd, t.toString());
+		}
+	}
+
+	private static void fail(String cmd, String why) {
+		synchronized (FAILURES) {
+			if (FAILURES.size() < 40) {
+				FAILURES.add(why + " :: " + (cmd.length() > 260 ? cmd.substring(0, 260) + "..." : cmd));
+				GrailTrial.LOGGER.warn("FX command failed: {} :: {}", why, cmd.length() > 260 ? cmd.substring(0, 260) + "..." : cmd);
+			}
 		}
 	}
 
