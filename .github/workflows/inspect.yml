@@ -14,6 +14,6 @@ jobs:
       - name: javap
         run: |
           CP=$(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -v sources | tr '\n' ':')
-          for c in net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext 'net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$EndMain' net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents net.minecraft.client.renderer.rendertype.RenderTypes net.minecraft.client.renderer.rendertype.RenderType net.minecraft.client.renderer.MultiBufferSource 'net.minecraft.client.renderer.MultiBufferSource$BufferSource' com.mojang.blaze3d.vertex.VertexConsumer com.mojang.blaze3d.vertex.PoseStack 'com.mojang.blaze3d.vertex.PoseStack$Pose' net.minecraft.client.renderer.RenderPipelines net.minecraft.client.renderer.state.level.LevelRenderState net.minecraft.client.renderer.SubmitNodeCollector; do
+          for c in net.minecraft.client.renderer.OrderedSubmitNodeCollector 'net.minecraft.client.renderer.SubmitNodeCollector$CustomGeometryRenderer' net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext net.minecraft.client.renderer.state.level.CameraRenderState net.minecraft.client.renderer.SubmitNodeStorage; do
             echo "=== $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -v "lambda" | head -120
           done
