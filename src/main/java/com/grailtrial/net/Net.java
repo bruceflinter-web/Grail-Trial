@@ -127,7 +127,7 @@ public final class Net {
 		}
 	}
 
-	public static final int FX_SHAKE = 0, FX_FLASH = 1, FX_BARS = 2, FX_TINT = 3;
+	public static final int FX_SHAKE = 0, FX_FLASH = 1, FX_BARS = 2, FX_TINT = 3, FX_IMPACT = 4, FX_STREAKS = 5, FX_RING = 6;
 
 	/** Screen effects: kind (shake/flash/bars/tint), an argument (intensity*100 or rgb) and a duration in ticks. */
 	public record FxS2C(int kind, int arg, int ticks) implements CustomPacketPayload {

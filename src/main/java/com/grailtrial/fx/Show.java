@@ -298,4 +298,29 @@ public final class Show {
 	public static void tint(ServerPlayer pl, int rgb, int ticks) {
 		ServerPlayNetworking.send(pl, new Net.FxS2C(Net.FX_TINT, rgb & 0xFFFFFF, ticks));
 	}
+
+	/** Anime impact frame: black/white strobe with a coloured burst of speed lines. */
+	public static void impact(ServerPlayer pl, int rgb) {
+		ServerPlayNetworking.send(pl, new Net.FxS2C(Net.FX_IMPACT, rgb & 0xFFFFFF, 8));
+	}
+
+	/** Radial speed lines in a colour for a while. */
+	public static void streaks(ServerPlayer pl, int rgb, int ticks) {
+		ServerPlayNetworking.send(pl, new Net.FxS2C(Net.FX_STREAKS, rgb & 0xFFFFFF, ticks));
+	}
+
+	/** Expanding shockwave rings on the screen. */
+	public static void ring(ServerPlayer pl, int rgb, int ticks) {
+		ServerPlayNetworking.send(pl, new Net.FxS2C(Net.FX_RING, rgb & 0xFFFFFF, ticks));
+	}
+
+	/** Impact + streaks + ring to every player near a point. */
+	public static void slam(ServerLevel l, Vec3 pos, double radius, int rgb) {
+		for (ServerPlayer pl : l.players()) {
+			if (pl.position().distanceTo(pos) > radius) continue;
+			impact(pl, rgb);
+			streaks(pl, rgb, 14);
+			ring(pl, rgb, 22);
+		}
+	}
 }

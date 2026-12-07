@@ -180,8 +180,9 @@ public final class Cutscenes {
 		Sched.at(l.getServer(), 4, () -> sound(l, ear, "title", 1.4, 1.0, 40));
 		Sched.at(l.getServer(), 8, () -> sound(l, ear, in.tone.choir, 1.2, 1.0, 40));
 		Sched.at(l.getServer(), PRE - 6, () -> sound(l, ear, "whoosh", 1.2, 0.9, 40));
-		Sched.at(l.getServer(), PRE, () -> sound(l, o, "whip", 1.3, 1.0, 40));
+		Sched.at(l.getServer(), PRE, () -> { sound(l, o, "whip", 1.3, 1.0, 40); Show.impact(p, 0xFFFFFF); Show.streaks(p, a.color(), 10); });
 		Sched.at(l.getServer(), PRE + HIT_AFTER, () -> {
+			Show.slam(l, impact, 160, a.color());
 			sound(l, impact, "boom_huge", 6.0, 0.9, 110);
 			sound(l, impact, "impact_gold", 4.0, 1.0, 110);
 			sound(l, impact, "shatter", 3.5, 0.8, 100);

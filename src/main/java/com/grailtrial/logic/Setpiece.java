@@ -75,6 +75,7 @@ public final class Setpiece {
 		ServerLevel l = c.level();
 		Vec3 core = at.add(0, Math.min(6, rad * 0.4), 0);
 		Show.flash(c.p(), 0xFFFFFF, 10);
+		Show.slam(l, at, 120, pal.rgb());
 		Show.shake(l, at, 100, 1.5, 50);
 		Show.expandingSphere(l, core, pal, rad * 0.9, 5, 3, 12, 18);
 		Show.expandingSphere(l, core, Pal.WHITE, rad * 0.55, 4, 2, 9, -24);

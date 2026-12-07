@@ -142,3 +142,6 @@ The last ability of every form now plays a short cutscene: letterbox bars, a tit
 - `/grail undo` still restores the terrain.
 
 - v1.6.1: Excalibur Morgan is now a proper set-piece: a black greatsword raised overhead, dark mana and red lightning gathering at its tip, then a colossal black wave and a canyon carved across the land.
+
+## v1.7.0 – anime screen effects
+Finishers now use impact frames (black/white strobe), radial speed lines and expanding shockwave rings, driven by the server (`FX_IMPACT/STREAKS/RING`) and drawn as HUD overlays, plus the existing physical set-pieces.

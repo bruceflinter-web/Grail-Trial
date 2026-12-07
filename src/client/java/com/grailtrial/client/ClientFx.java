@@ -25,6 +25,8 @@ public final class ClientFx {
 	private static int tintRgb = 0xFFFFFF;
 
 	private static long barsEnd = 0, barsStart = 0;
+	private static long impEnd = 0, impStart = 0, strEnd = 0, strStart = 0, ringEnd = 0, ringStart = 0;
+	private static int impRgb = 0xFFFFFF, strRgb = 0xFFFFFF, ringRgb = 0xFFFFFF;
 
 	public static void receive(Net.FxS2C p) {
 		long now = System.currentTimeMillis();
@@ -51,6 +53,21 @@ public final class ClientFx {
 			case Net.FX_BARS -> {
 				barsStart = now;
 				barsEnd = now + dur;
+			}
+			case Net.FX_IMPACT -> {
+				impRgb = p.arg();
+				impStart = now;
+				impEnd = now + 7 * 50L;
+			}
+			case Net.FX_STREAKS -> {
+				strRgb = p.arg();
+				strStart = now;
+				strEnd = now + dur;
+			}
+			case Net.FX_RING -> {
+				ringRgb = p.arg();
+				ringStart = now;
+				ringEnd = now + dur;
 			}
 			default -> {
 			}
@@ -80,7 +97,7 @@ public final class ClientFx {
 	}
 
 	public static void reset() {
-		shakeEnd = flashEnd = tintEnd = barsEnd = 0;
+		shakeEnd = flashEnd = tintEnd = barsEnd = impEnd = strEnd = ringEnd = 0;
 		lastYaw = lastPitch = 0;
 	}
 
@@ -117,11 +134,63 @@ public final class ClientFx {
 			g.fill(0, h - bar, w, h, 0xFF000000);
 		}
 
+		if (now < strEnd) {
+			float t = (now - strStart) / (float) Math.max(1, strEnd - strStart);
+			rays(g, w, h, strRgb, 1f - t, 0.28f + 0.2f * t, 72, now);
+		}
+
+		if (now < ringEnd) {
+			float t = (now - ringStart) / (float) Math.max(1, ringEnd - ringStart);
+			float rad = (float) Math.hypot(w, h) * 0.6f * Gfx.ease(t);
+			for (int k = 0; k < 3; k++) {
+				float r = rad - k * h * 0.06f;
+				if (r < 4) continue;
+				int a = (int) (200 * (1f - t) * (1f - k * 0.3f));
+				for (int i = 0; i < 120; i++) {
+					double an = i * Math.PI * 2 / 120;
+					int x = (int) (w / 2 + Math.cos(an) * r), y = (int) (h / 2 + Math.sin(an) * r * 0.75);
+					int sz = 3 - k;
+					g.fill(x - sz, y - sz, x + sz, y + sz, Gfx.argb(a, k == 0 ? 0xFFFFFF : ringRgb));
+				}
+			}
+		}
+
+		if (now < impEnd) {
+			int frame = (int) ((now - impStart) / 50L);
+			boolean dark = frame % 2 == 0;
+			g.fill(0, 0, w, h, dark ? 0xFF000000 : 0xFFFFFFFF);
+			rays(g, w, h, dark ? 0xFFFFFF : impRgb, 1f, 0.12f, 90, impStart / 50L * 7 + frame);
+			if (dark) {
+				int cx = w / 2, cy = h / 2;
+				for (int i = 6; i > 0; i--) g.fill(cx - i * h / 14, cy - i * h / 14, cx + i * h / 14, cy + i * h / 14, Gfx.argb(40, impRgb));
+			}
+		}
+
 		if (now < flashEnd) {
 			float t = (now - flashStart) / (float) Math.max(1, flashEnd - flashStart);
 			float a = (1f - t);
 			a = a * a;
 			g.fill(0, 0, w, h, Gfx.argb((int) (230 * a), flashRgb));
+		}
+	}
+
+	/** Radial speed lines, built from small squares along rays so only fill() is needed. */
+	private static void rays(GuiGraphicsExtractor g, int w, int h, int rgb, float alpha, float inner, int count, long seed) {
+		Random r = new Random(seed);
+		int cx = w / 2, cy = h / 2;
+		float max = (float) Math.hypot(w, h) * 0.55f;
+		for (int i = 0; i < count; i++) {
+			double an = (i + r.nextFloat() * 0.8) * Math.PI * 2 / count;
+			float from = max * (inner + r.nextFloat() * 0.3f);
+			float to = max * (0.75f + r.nextFloat() * 0.4f);
+			double cos = Math.cos(an), sin = Math.sin(an);
+			for (float d = from; d < to; d += 5) {
+				float k = (d - from) / (to - from);
+				int sz = 1 + (int) (k * 3);
+				int a = (int) (190 * alpha * (0.35f + 0.65f * k));
+				int x = (int) (cx + cos * d), y = (int) (cy + sin * d);
+				g.fill(x - sz, y - sz, x + sz, y + sz, Gfx.argb(a, rgb));
+			}
 		}
 	}
 }
