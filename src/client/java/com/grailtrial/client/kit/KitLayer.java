@@ -44,6 +44,18 @@ public class KitLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
 	@Override
 	public void submit(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState state, float yRot, float xRot) {
+		if (broken) return;
+		try {
+			draw(pose, out, light, state);
+		} catch (Throwable t) {
+			broken = true; // never take the game down over a cosmetic layer
+			com.grailtrial.GrailTrial.LOGGER.error("Servant 3D models disabled after an error", t);
+		}
+	}
+
+	private static boolean broken;
+
+	private void draw(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState state) {
 		if (!Config.get().servantModels || state.isInvisible || state.isSpectator) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
