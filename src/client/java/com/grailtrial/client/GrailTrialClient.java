@@ -33,6 +33,9 @@ public class GrailTrialClient implements ClientModInitializer {
 				(payload, context) -> ClientCutscene.start(payload.ticks(), payload.frames()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.PoseS2C.TYPE,
 				(payload, context) -> PoseAnim.play(payload.playerUuid(), payload.pose(), payload.ticks()));
+		ClientPlayNetworking.registerGlobalReceiver(Net.GlowS2C.TYPE,
+				(payload, context) -> GlowFx.start(payload));
+		GlowFx.register();
 		ClientPlayNetworking.registerGlobalReceiver(Net.FxS2C.TYPE,
 				(payload, context) -> ClientFx.receive(payload));
 
@@ -42,6 +45,7 @@ public class GrailTrialClient implements ClientModInitializer {
 			ClientSkins.reset();
 			ClientCutscene.reset();
 			PoseAnim.reset();
+			GlowFx.reset();
 		});
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, GrailTrial.id("ability_hud"), AbilityHud::extract);

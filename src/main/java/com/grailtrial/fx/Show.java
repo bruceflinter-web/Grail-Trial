@@ -323,4 +323,15 @@ public final class Show {
 			ring(pl, rgb, 22);
 		}
 	}
+
+	public static final int GLOW_MORGAN = 1;
+
+	/** Start a client-rendered glow effect for everyone near the point. */
+	public static void glow(ServerLevel l, int kind, Vec3 pos, Vec3 dir, int ticks) {
+		int yaw = (int) Math.round(Math.toDegrees(Math.atan2(-dir.x, dir.z)));
+		var pkt = new Net.GlowS2C(kind, (int) Math.round(pos.x * 8), (int) Math.round(pos.y * 8), (int) Math.round(pos.z * 8), yaw, ticks);
+		for (ServerPlayer pl : l.players()) {
+			if (pl.position().distanceTo(pos) < 300 && ServerPlayNetworking.canSend(pl, Net.GlowS2C.TYPE)) ServerPlayNetworking.send(pl, pkt);
+		}
+	}
 }

@@ -1,0 +1,191 @@
+package com.grailtrial.client;
+
+import com.grailtrial.net.Net;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Client-rendered glow geometry: our own additive meshes (columns, rings, domes, beams) submitted straight into the
+ * level render, so they glow and layer instead of being vanilla display blocks. Currently: Excalibur Morgan.
+ */
+public final class GlowFx {
+	private GlowFx() {}
+
+	private record Inst(int kind, Vec3 pos, float yaw, long startNs, int ticks) {}
+
+	private static final List<Inst> ACTIVE = new ArrayList<>();
+
+	public static void register() {
+		LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> draw(ctx.submitNodeCollector(), ctx.poseStack()));
+	}
+
+	public static void start(Net.GlowS2C p) {
+		Minecraft.getInstance().execute(() -> ACTIVE.add(new Inst(p.kind(),
+				new Vec3(p.x8() / 8.0, p.y8() / 8.0, p.z8() / 8.0), (float) Math.toRadians(p.yawDeg()), System.nanoTime(), p.ticks())));
+	}
+
+	public static void reset() {
+		ACTIVE.clear();
+	}
+
+	private static void draw(net.minecraft.client.renderer.SubmitNodeCollector sub, PoseStack ps) {
+		if (ACTIVE.isEmpty()) return;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null) return;
+		Vec3 cam = mc.gameRenderer.getMainCamera().position();
+		long now = System.nanoTime();
+		ACTIVE.removeIf(i -> (now - i.startNs()) / 50_000_000.0 > i.ticks());
+		for (Inst in : ACTIVE) {
+			float t = (now - in.startNs()) / 50_000_000f; // ticks since start
+			ps.pushPose();
+			ps.translate(in.pos().x - cam.x, in.pos().y - cam.y, in.pos().z - cam.z);
+			if (in.kind() == 1) {
+				final float tt = t, yaw = in.yaw();
+				sub.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> morgan(pose, vc, tt, yaw));
+			}
+			ps.popPose();
+		}
+	}
+
+	/* ---------------- Excalibur Morgan ---------------- */
+
+	private static void morgan(PoseStack.Pose pose, VertexConsumer vc, float t, float yaw) {
+		float rise = smooth(t / 6f);
+		float fade = 1f - smooth((t - 70f) / 40f);
+		if (fade <= 0.01f) return;
+		float pulse = 0.9f + 0.1f * (float) Math.sin(t * 1.7f);
+		float H = 150f * rise;
+		float w = (float) (Math.sin(Math.min(1f, t / 8f) * Math.PI * 0.5));
+		// layered column: wide dark-red mantle, red body, white core, each fading towards the top
+		tube(pose, vc, 0, 0, 0, H, 16f * w * pulse, 0.55f, 0.02f, 0.12f, 0.26f * fade, 0.35f);
+		tube(pose, vc, 0, 0, 0, H, 10f * w * pulse, 1.0f, 0.12f, 0.18f, 0.40f * fade, 0.45f);
+		tube(pose, vc, 0, 0, 0, H, 5.5f * w, 1.0f, 0.55f, 0.55f, 0.55f * fade, 0.6f);
+		tube(pose, vc, 0, 0, 0, H, 2.6f * w, 1f, 1f, 1f, 0.85f * fade, 0.9f);
+		// ground flare disc
+		disc(pose, vc, 0.15f, 0, 34f * smooth(t / 10f), 1f, 0.15f, 0.2f, 0.35f * fade);
+		disc(pose, vc, 0.2f, 0, 18f * smooth(t / 8f), 1f, 0.8f, 0.8f, 0.5f * fade);
+		// halo rings climbing the column
+		for (int k = 0; k < 6; k++) {
+			float t0 = 3f + k * 6f;
+			float u = (t - t0) / 26f;
+			if (u < 0 || u > 1) continue;
+			float y = 3f + k * 8f + u * 18f;
+			float r = 8f + u * 20f;
+			float a = (1f - u) * fade;
+			ring(pose, vc, y, r, 1.1f + 0.8f * (1f - u), k % 2 == 0 ? 1f : 0.75f, k % 2 == 0 ? 1f : 0.45f, 1f, 0.8f * a);
+			ring(pose, vc, y + 2.5f, r * 0.7f, 0.8f, 1f, 0.2f, 0.3f, 0.6f * a);
+		}
+		// forward beam through the column, along the facing direction
+		float bs = smooth((t - 4f) / 8f);
+		if (bs > 0f) {
+			float len = 90f * bs;
+			float s = (float) Math.sin(yaw), c = (float) Math.cos(yaw);
+			// direction (dx,dz) = (-sin, cos)
+			beam(pose, vc, 6f, -s, c, len, 7f, 1f, 0.1f, 0.2f, 0.30f * fade);
+			beam(pose, vc, 6f, -s, c, len, 3.2f, 1f, 0.5f, 0.5f, 0.5f * fade);
+			beam(pose, vc, 6f, -s, c, len, 1.2f, 1f, 1f, 1f, 0.9f * fade);
+		}
+		// dome
+		float d = smooth((t - 10f) / 18f);
+		if (d > 0f) dome(pose, vc, 38f * d, 1f, 0.2f, 0.3f, 0.22f * (1f - d * 0.5f) * fade);
+	}
+
+	private static float smooth(float x) {
+		x = Math.max(0f, Math.min(1f, x));
+		return x * x * (3f - 2f * x);
+	}
+
+	private static final int SEG = 20;
+
+	private static void quad(PoseStack.Pose p, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
+	                         float r, float g, float bl, float a0, float a1) {
+		v(p, vc, a, r, g, bl, a0);
+		v(p, vc, b, r, g, bl, a0);
+		v(p, vc, c, r, g, bl, a1);
+		v(p, vc, d, r, g, bl, a1);
+	}
+
+	private static void v(PoseStack.Pose p, VertexConsumer vc, float[] q, float r, float g, float b, float a) {
+		vc.addVertex(p, q[0], q[1], q[2]).setColor(r, g, b, a);
+	}
+
+	/** Open vertical tube, alpha fading from alpha at the bottom to alpha*topFade at the top. */
+	private static void tube(PoseStack.Pose p, VertexConsumer vc, float cx, float y0, float cz, float y1, float rad,
+	                         float r, float g, float b, float alpha, float topFade) {
+		if (rad <= 0.01f || y1 <= y0) return;
+		for (int i = 0; i < SEG; i++) {
+			double a = i * Math.PI * 2 / SEG, a2 = (i + 1) * Math.PI * 2 / SEG;
+			float x0 = cx + (float) Math.cos(a) * rad, z0 = cz + (float) Math.sin(a) * rad;
+			float x1 = cx + (float) Math.cos(a2) * rad, z1 = cz + (float) Math.sin(a2) * rad;
+			quad(p, vc, new float[]{x0, y0, z0}, new float[]{x1, y0, z1}, new float[]{x1, y1, z1}, new float[]{x0, y1, z0},
+					r, g, b, alpha, alpha * topFade);
+			// back faces too (no culling guarantee)
+			quad(p, vc, new float[]{x1, y0, z1}, new float[]{x0, y0, z0}, new float[]{x0, y1, z0}, new float[]{x1, y1, z1},
+					r, g, b, alpha, alpha * topFade);
+		}
+	}
+
+	private static void disc(PoseStack.Pose p, VertexConsumer vc, float y, float cx, float rad, float r, float g, float b, float alpha) {
+		if (rad <= 0.1f) return;
+		for (int i = 0; i < SEG; i++) {
+			double a = i * Math.PI * 2 / SEG, a2 = (i + 1) * Math.PI * 2 / SEG;
+			float[] c0 = {0, y, 0}, p1 = {(float) Math.cos(a) * rad, y, (float) Math.sin(a) * rad},
+					p2 = {(float) Math.cos(a2) * rad, y, (float) Math.sin(a2) * rad};
+			v(p, vc, c0, r, g, b, alpha);
+			v(p, vc, c0, r, g, b, alpha);
+			v(p, vc, p2, r, g, b, 0f);
+			v(p, vc, p1, r, g, b, 0f);
+		}
+	}
+
+	/** Flat annulus at height y. */
+	private static void ring(PoseStack.Pose p, VertexConsumer vc, float y, float rad, float width, float r, float g, float b, float alpha) {
+		for (int i = 0; i < SEG * 2; i++) {
+			double a = i * Math.PI / SEG, a2 = (i + 1) * Math.PI / SEG;
+			float ci = (float) Math.cos(a), si = (float) Math.sin(a), cj = (float) Math.cos(a2), sj = (float) Math.sin(a2);
+			float ro = rad + width, ri = rad - width;
+			quad(p, vc, new float[]{ci * ri, y, si * ri}, new float[]{cj * ri, y, sj * ri},
+					new float[]{cj * ro, y, sj * ro}, new float[]{ci * ro, y, si * ro}, r, g, b, alpha, alpha);
+		}
+	}
+
+	/** Horizontal tube along (dx,dz) from the column outwards, at height y. */
+	private static void beam(PoseStack.Pose p, VertexConsumer vc, float y, float dx, float dz, float len, float rad,
+	                         float r, float g, float b, float alpha) {
+		float px = -dz, pz = dx; // perpendicular
+		for (int i = 0; i < 8; i++) {
+			double a = i * Math.PI * 2 / 8, a2 = (i + 1) * Math.PI * 2 / 8;
+			float o0 = (float) Math.cos(a) * rad, h0 = (float) Math.sin(a) * rad;
+			float o1 = (float) Math.cos(a2) * rad, h1 = (float) Math.sin(a2) * rad;
+			float[] s0 = {px * o0, y + h0, pz * o0}, s1 = {px * o1, y + h1, pz * o1};
+			float[] e0 = {px * o0 + dx * len, y + h0, pz * o0 + dz * len}, e1 = {px * o1 + dx * len, y + h1, pz * o1 + dz * len};
+			quad(p, vc, s0, s1, e1, e0, r, g, b, alpha, alpha * 0.4f);
+		}
+	}
+
+	/** Hemisphere shell. */
+	private static void dome(PoseStack.Pose p, VertexConsumer vc, float rad, float r, float g, float b, float alpha) {
+		int rings = 8;
+		for (int j = 0; j < rings; j++) {
+			double e0 = j * Math.PI / 2 / rings, e1 = (j + 1) * Math.PI / 2 / rings;
+			float y0 = (float) Math.sin(e0) * rad, y1 = (float) Math.sin(e1) * rad;
+			float r0 = (float) Math.cos(e0) * rad, r1 = (float) Math.cos(e1) * rad;
+			for (int i = 0; i < SEG; i++) {
+				double a = i * Math.PI * 2 / SEG, a2 = (i + 1) * Math.PI * 2 / SEG;
+				quad(p, vc,
+						new float[]{(float) Math.cos(a) * r0, y0, (float) Math.sin(a) * r0},
+						new float[]{(float) Math.cos(a2) * r0, y0, (float) Math.sin(a2) * r0},
+						new float[]{(float) Math.cos(a2) * r1, y1, (float) Math.sin(a2) * r1},
+						new float[]{(float) Math.cos(a) * r1, y1, (float) Math.sin(a) * r1},
+						r, g, b, alpha, alpha * 0.5f);
+			}
+		}
+	}
+}

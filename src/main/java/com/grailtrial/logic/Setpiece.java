@@ -601,6 +601,7 @@ public final class Setpiece {
 			snd(l, o, "boom_huge", 6.0, 0.6);
 			Compat.sfxSonic(l, o);
 			Show.slam(l, o, 140, 0xFF2040);
+			Show.glow(l, Show.GLOW_MORGAN, ground, f, 150);
 			Show.shake(l, o, 130, 2.0, 120);
 			// the column: black-red shell, white-hot core, red glow
 			Vec3 base = ground.add(0, -1, 0);

@@ -80,6 +80,19 @@ public final class Net {
 	}
 
 	/** Plays an attack animation on a player (pose ids are defined client side in PoseAnim). */
+	/** Starts a client-rendered glow effect (own geometry, drawn additively by GlowFx). */
+	public record GlowS2C(int kind, int x8, int y8, int z8, int yawDeg, int ticks) implements CustomPacketPayload {
+		public static final Type<GlowS2C> TYPE = new Type<>(GrailTrial.id("glow"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, GlowS2C> CODEC =
+				StreamCodec.composite(ByteBufCodecs.VAR_INT, GlowS2C::kind, ByteBufCodecs.VAR_INT, GlowS2C::x8,
+						ByteBufCodecs.VAR_INT, GlowS2C::y8, ByteBufCodecs.VAR_INT, GlowS2C::z8,
+						ByteBufCodecs.VAR_INT, GlowS2C::yawDeg, ByteBufCodecs.VAR_INT, GlowS2C::ticks, GlowS2C::new);
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public record PoseS2C(String playerUuid, int pose, int ticks) implements CustomPacketPayload {
 		public static final Type<PoseS2C> TYPE = new Type<>(GrailTrial.id("pose"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, PoseS2C> CODEC =
@@ -153,6 +166,7 @@ public final class Net {
 		PayloadTypeRegistry.clientboundPlay().register(SkinSyncS2C.TYPE, SkinSyncS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CutsceneS2C.TYPE, CutsceneS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PoseS2C.TYPE, PoseS2C.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(GlowS2C.TYPE, GlowS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownS2C.TYPE, CooldownS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CastFxS2C.TYPE, CastFxS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(FxS2C.TYPE, FxS2C.CODEC);
