@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "grailtrial-gametest",
+  "version": "1.0.0",
+  "name": "Grail Trial game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": ["com.grailtrial.test.GrailClientTest"]
+  },
+  "depends": { "grailtrial": "*" }
+}
