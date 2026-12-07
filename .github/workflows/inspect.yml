@@ -13,14 +13,11 @@ jobs:
       - run: gradle build --no-daemon -x test
       - name: javap
         run: |
-          find_jar() { for f in $(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -v sources); do if unzip -l "$f" 2>/dev/null | grep -q "$1"; then echo "$f"; return; fi; done; }
           CP=$(find ~/.gradle .gradle -name "*.jar" -size +2M 2>/dev/null | grep -v sources | tr '\n' ':')
-          echo "FINDING"
-          for pat in "RenderLayer.class" "LivingEntityFeatureRendererRegistrationCallback" "EntityModelLayerRegistry" "SubmitNodeCollector.class" "CapeLayer.class"; do echo "== $pat"; unzip -l $(find_jar "$pat") 2>/dev/null | awk '{print $4}' | grep "$pat" | head -5; done
-          for c in net.minecraft.client.renderer.OrderedSubmitNodeCollector net.minecraft.client.model.Model net.minecraft.client.model.EntityModel net.minecraft.client.model.geom.builders.PartDefinition net.minecraft.client.model.geom.builders.MeshDefinition net.minecraft.client.model.geom.builders.CubeDeformation net.minecraft.client.renderer.rendertype.RenderTypes net.minecraft.client.renderer.texture.OverlayTexture net.minecraft.client.renderer.entity.state.LivingEntityRenderState net.minecraft.client.renderer.entity.state.EntityRenderState; do
-            echo "=== $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -v "private\|lambda" | head -70
+          for c in net.minecraft.client.Camera net.minecraft.client.CameraType net.minecraft.client.model.HumanoidModel net.minecraft.client.model.player.PlayerModel net.minecraft.client.renderer.entity.state.AvatarRenderState net.minecraft.client.renderer.entity.state.HumanoidRenderState net.minecraft.client.renderer.entity.state.ArmedEntityRenderState; do
+            echo "=== $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -v "lambda" | head -80
           done
-          echo "=== CapeLayer.submit bytecode"
-          javap -p -c -cp "$CP" net.minecraft.client.renderer.entity.layers.CapeLayer 2>&1 | grep -E "invoke|getstatic" | grep -iE "submit|RenderType|Overlay|PoseStack|model" | head -30
-          echo "=== Parrot layer"
-          javap -p -c -cp "$CP" net.minecraft.client.renderer.entity.layers.ParrotOnShoulderLayer 2>&1 | grep -E "invoke|getstatic" | head -40
+          echo "=== Camera.setup bytecode"
+          javap -p -c -cp "$CP" net.minecraft.client.Camera 2>&1 | grep -E "^  [a-z].*\(|invoke" | head -120
+          echo "=== HumanoidModel.setupAnim"
+          javap -p -c -cp "$CP" net.minecraft.client.model.HumanoidModel 2>&1 | grep -E "^  [a-z].*\(|invoke" | head -60
