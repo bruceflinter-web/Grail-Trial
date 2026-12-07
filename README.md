@@ -140,3 +140,5 @@ The last ability of every form now plays a short cutscene: letterbox bars, a tit
 - Every ability cast plays an attack animation on the player model (raise-and-slam, lunge, sweeping slash, cast, bow draw, crouch-and-burst, arms wide, whirl); finishers play a longer one. Other players see it too, and the Servant's 3D model follows it.
 - Every Servant form has its own physical finisher built from display entities and the world's own blocks, not particles or beams: meteors, a plunging colossal blade, a vortex that rips the ground into a spiral, tornadoes, erupting spire fields, sky-falling blade storms, thrown lances, rotating pillars, crossing canyon cuts and a giant blossoming tree. Several forms share a type but differ in material, scale, timing and camera.
 - `/grail undo` still restores the terrain.
+
+- v1.6.1: Excalibur Morgan is now a proper set-piece: a black greatsword raised overhead, dark mana and red lightning gathering at its tip, then a colossal black wave and a canyon carved across the land.
