@@ -14,10 +14,11 @@ jobs:
       - name: javap
         run: |
           CP=$(find ~/.gradle .gradle -name "*.jar" -size +2M 2>/dev/null | grep -v sources | tr '\n' ':')
-          for c in net.minecraft.client.Camera net.minecraft.client.CameraType net.minecraft.client.model.HumanoidModel net.minecraft.client.model.player.PlayerModel net.minecraft.client.renderer.entity.state.AvatarRenderState net.minecraft.client.renderer.entity.state.HumanoidRenderState net.minecraft.client.renderer.entity.state.ArmedEntityRenderState; do
-            echo "=== $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -v "lambda" | head -80
+          for c in net.minecraft.client.renderer.PostChain net.minecraft.client.renderer.PostPass net.minecraft.client.renderer.PostChainConfig com.mojang.blaze3d.buffers.Std140Builder com.mojang.blaze3d.buffers.GpuBuffer com.mojang.blaze3d.systems.CommandEncoder com.mojang.blaze3d.systems.GpuDevice com.mojang.blaze3d.systems.RenderSystem com.mojang.blaze3d.resource.CrossFrameResourcePool com.mojang.blaze3d.pipeline.RenderTarget net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext 'net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$EndMain' net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents; do
+            echo "=== $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -v "lambda" | head -70
           done
-          echo "=== Camera.setup bytecode"
-          javap -p -c -cp "$CP" net.minecraft.client.Camera 2>&1 | grep -E "^  [a-z].*\(|invoke" | head -120
-          echo "=== HumanoidModel.setupAnim"
-          javap -p -c -cp "$CP" net.minecraft.client.model.HumanoidModel 2>&1 | grep -E "^  [a-z].*\(|invoke" | head -60
+          for pat in "CommandEncoder.class" "GpuBuffer.class" "GpuDevice.class" "Std140Builder.class"; do echo "== $pat"; for f in $(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -v sources); do unzip -l "$f" 2>/dev/null | awk '{print $4}' | grep "$pat" ; done | head -3; done
+          echo "=== GameRenderer"
+          javap -p -cp "$CP" net.minecraft.client.renderer.GameRenderer 2>&1 | grep -iE "mainRenderTarget|levelRenderer|projection|gameRenderState|renderLevel|resourcePool" | head
+          echo "=== LevelRenderer"
+          javap -p -cp "$CP" net.minecraft.client.renderer.LevelRenderer 2>&1 | grep -iE "render|resourcePool" | head -20
