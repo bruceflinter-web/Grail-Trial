@@ -125,3 +125,11 @@ Each form now wears real 3D geometry on top of its skin: hair volume, capes, ski
 - Data: `assets/grailtrial/kits/<form>.json` plus an atlas in `textures/entity/kit/`. Regenerate with `tools/gen_models.py`.
 - Client config: `servantModels` (default true) turns the models off; `servantSkins` controls the skins.
 - Extra commands, same as the keybinds: `/grail cast <slot>` and `/grail form`.
+
+## Finisher cutscenes (v1.5)
+
+The last ability of every form now plays a short cutscene: letterbox bars, a title card with the ability name and a chant, a scored sound build-up, and a scripted camera that cuts between close-up, orbit, crane or low-angle shots (the rig is chosen per Servant) and finishes on a wide shot of the impact. The finisher ends with a huge hit: a deep crater, a shock trench ring and hundreds of flying block chunks. `/grail undo` puts the terrain back.
+
+- The camera is a hidden armor stand that the player's view is attached to with the vanilla set-camera packet, so it works on dedicated servers, LAN and Essential with no client code. The camera is always handed back at the end.
+- Chants are on-screen text. Sounds are synthesised by `tools/gen_sounds.py` (no recorded voice acting, no sampled audio).
+- Config: `cutscenes` (default true), `finisherCraterRadius` (15), `finisherDebris` (260). `/grail ult` casts your finisher.
