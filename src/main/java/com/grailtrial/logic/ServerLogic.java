@@ -135,7 +135,7 @@ public final class ServerLogic {
 
 		// Any tagged effect entity that loads without an owner is a leftover from a crash: remove it.
 		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-			if (entity.getTags().contains(Disp.TAG) && !Disp.owns(entity.getUUID())) {
+			if (entity.entityTags().contains(Disp.TAG) && !Disp.owns(entity.getUUID())) {
 				Sched.at(world.getServer(), 1, entity::discard);
 			}
 		});
