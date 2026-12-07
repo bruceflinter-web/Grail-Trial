@@ -224,13 +224,15 @@ public final class Cutscenes {
 		sendPose(l, p, pose, PRE + HIT_AFTER + 12);
 
 		// --- the set-piece itself ---
+		final Vec3 fwdF = fl;
+		final int totalF = total;
 		Sched.at(l.getServer(), PRE, () -> {
 			if (p.isRemoved() || !p.isAlive()) return;
 			try {
-				if (def != null) def.run().go(new Fx.Ctx(p, l, l.getServer()), impact, fl, o);
+				if (def != null) def.run().go(new Fx.Ctx(p, l, l.getServer()), impact, fwdF, o);
 				else {
 					cast.run();
-					Sched.at(l.getServer(), HIT_AFTER, () -> finale(l, p, impact, pal, total));
+					Sched.at(l.getServer(), HIT_AFTER, () -> finale(l, p, impact, pal, totalF));
 				}
 			} catch (Throwable t) {
 				com.grailtrial.GrailTrial.LOGGER.error("Finisher {} failed", a.id(), t);
