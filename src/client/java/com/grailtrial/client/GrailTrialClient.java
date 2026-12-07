@@ -52,7 +52,7 @@ public class GrailTrialClient implements ClientModInitializer {
 		if (mc.gui.screen() == null) {
 			while (Keys.SELECT.consumeClick()) CastHelper.openSelect();
 			while (Keys.WHEEL.consumeClick()) CastHelper.openWheel();
-			while (Keys.VARIANT_CYCLE.consumeClick()) CastHelper.cycleForm(net.minecraft.client.gui.screens.Screen.hasShiftDown() ? -1 : 1);
+			while (Keys.VARIANT_CYCLE.consumeClick()) CastHelper.cycleForm(1);
 			while (Keys.VARIANT_WHEEL.consumeClick()) CastHelper.openFormWheel();
 		}
 		for (int i = 0; i < Keys.CAST.length; i++) {
