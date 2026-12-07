@@ -574,24 +574,28 @@ public final class Setpiece {
 
 	/** Saber Alter's Excalibur Morgan: sword raised under purple lightning, then a black-red column with a white core
 	 *  tears out of the ground, halo rings climb it, the ground bursts into cubes and a dome of fire closes it. */
-	public static void morganAlter(Ctx c, Vec3 o, Vec3 dir, float dmg) {
+	public static final double MORGAN_DIST = 55;
+
+	public static void morganAlter(Ctx c, Vec3 o0, Vec3 dir, float dmg) {
 		ServerLevel l = c.level();
 		Vec3 f = Fx.flat(dir).normalize();
+		Vec3 o = o0.add(f.scale(MORGAN_DIST)); // the column rises out in front of the caster, so it can be seen
 		Vec3 ground = surf(l, o).add(0, 0.08, 0);
-		Vec3 hoverAt = o.add(0, 7, 0);
+		Vec3 hoverAt = o0.add(0, 7, 0);
 		Quat upRot = Quat.axis(0, 0, 1, Math.toRadians(45));
 		Disp sword = Disp.item(l, hoverAt, "minecraft:netherite_sword", Xf.item(0.5).rot(upRot), false);
 		sword.anim(1, 12, Xf.item(12).rot(upRot));
 		sword.kill(60);
-		snd(l, o, "charge_dark", 3.5, 0.7);
-		snd(l, o, "choir_dark", 2.5, 0.8);
-		Show.circle(l, ground, Pal.DARK, 9, 44, 14);
-		Show.circle(l, ground.add(0, 0.04, 0), Pal.RED, 6, 44, -22);
-		Show.circle(l, ground.add(0, 0.08, 0), Pal.PURPLE, 3.4, 44, 30);
+		snd(l, o0, "charge_dark", 3.5, 0.7);
+		snd(l, o0, "choir_dark", 2.5, 0.8);
+		Vec3 g0 = surf(l, o0).add(0, 0.08, 0);
+		Show.circle(l, g0, Pal.DARK, 5, 44, 14);
+		Show.circle(l, g0.add(0, 0.04, 0), Pal.RED, 3.4, 44, -22);
+		Show.circle(l, g0.add(0, 0.08, 0), Pal.PURPLE, 2, 44, 30);
 		for (int k = 1; k < 30; k += 2) {
 			Sched.at(sv(l), k, () -> {
 				Vec3 a = hoverAt.add((R.nextDouble() - 0.5) * 4, (R.nextDouble() - 0.2) * 5, (R.nextDouble() - 0.5) * 4);
-				Vec3 g = surf(l, o.add((R.nextDouble() - 0.5) * 18, 0, (R.nextDouble() - 0.5) * 18));
+				Vec3 g = surf(l, o0.add((R.nextDouble() - 0.5) * 12, 0, (R.nextDouble() - 0.5) * 12));
 				Show.line(l, hoverAt.add(0, 5, 0), a.add(f.scale(1)), R.nextBoolean() ? Pal.PURPLE : Pal.RED, 0.14, 3);
 				Show.line(l, a, g.add(0, 0.2, 0), Pal.PURPLE, 0.1, 3);
 				Show.shake(l, o, 60, 0.3, 4);

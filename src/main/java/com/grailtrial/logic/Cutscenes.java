@@ -151,7 +151,11 @@ public final class Cutscenes {
 		double front = Math.atan2(fl.z, fl.x);
 		shots.add(Cine.orbit(PRE - 16, o, 4.2, 6.0, front + 0.3, front + 2.5, 1.3, 3.4, chest, chest.add(0, 0.6, 0)));
 		Vec3 mid = o.add(impact.subtract(o).scale(0.5)).add(0, 1.5, 0);
-		switch (in.rig) {
+		if (s.id().equals("artoria_alter")) {
+			Vec3 col = Fx.ground(new Fx.Ctx(p, l, l.getServer()), o.add(fl.scale(Setpiece.MORGAN_DIST)));
+			shots.add(Cine.line(HIT_AFTER + 4, rel(o, fl, rt, -5.5, 2.4, -7), rel(o, fl, rt, -9, 4.5, -2), chest.add(fl.scale(3)), col.add(0, 34, 0)));
+			shots.add(Cine.orbit(46, col, 85, 100, front + Math.PI * 0.85, front + Math.PI * 1.3, 18, 36, col.add(0, 30, 0), col.add(0, 45, 0)));
+		} else switch (in.rig) {
 			case HERO -> {
 				shots.add(Cine.line(HIT_AFTER + 4, rel(o, fl, rt, -4.5, 2.0, 3.0), rel(o, fl, rt, -9, 1.0, 6.0), chest.add(fl.scale(2)), mid));
 				shots.add(Cine.orbit(46, impact, 24, 30, front + Math.PI * 0.6, front + Math.PI * 1.15, 7, 14, impact.add(0, 3, 0), impact.add(0, 5, 0)));
