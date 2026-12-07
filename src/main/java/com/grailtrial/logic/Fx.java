@@ -59,7 +59,7 @@ public final class Fx {
 	}
 
 	static boolean valid(Ctx c, LivingEntity e) {
-		if (e == c.p() || !e.isAlive() || e.getType() == EntityType.ARMOR_STAND) return false;
+		if (e == c.p() || !e.isAlive() || String.valueOf(e.getType()).contains("armor_stand")) return false;
 		if (e instanceof Player pl) {
 			if (!Config.get().allowPvP) return false;
 			if (pl.isSpectator() || pl.isCreative()) return false;
