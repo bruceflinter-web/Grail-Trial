@@ -280,8 +280,9 @@ public class ServantSelectScreen extends Screen {
 			Gfx.rect(g, cx, y, 4, CARD_H, Gfx.argb((int) (255 * pulse * open), s.color()));
 			if (sel) Gfx.frame(g, cx, y, cw, CARD_H, Gfx.argb((int) (170 * open), s.color()));
 
-			Gfx.text(g, font, Gfx.fit(font, s.name(), cw - 44), cx + 10, y + 6, Gfx.argb((int) (255 * open), 0xFFFFFF), true);
-			Gfx.text(g, font, Gfx.fit(font, s.title(), cw - 16), cx + 10, y + 19, Gfx.argb((int) (255 * open), Gfx.MUTED), false);
+			Gfx.tex(g, Gfx.servantIcon(s.id(), false), cx + 8, y + 1, 32);
+			Gfx.text(g, font, Gfx.fit(font, s.name(), cw - 80), cx + 46, y + 6, Gfx.argb((int) (255 * open), 0xFFFFFF), true);
+			Gfx.text(g, font, Gfx.fit(font, s.title(), cw - 54), cx + 46, y + 19, Gfx.argb((int) (255 * open), Gfx.MUTED), false);
 			Gfx.right(g, font, s.cls().abbr, cx + cw - 6, y + 6, Gfx.argb((int) (230 * open), s.color()), false);
 			if (s.id().equals(ClientState.servantId)) {
 				Gfx.right(g, font, "BOUND", cx + cw - 6, y + 19, Gfx.argb((int) (230 * open), 0x9CFFB0), false);
@@ -325,15 +326,16 @@ public class ServantSelectScreen extends Screen {
 
 		for (int i = 0; i < s.abilities().size(); i++) {
 			Ability ab = s.abilities().get(i);
-			Gfx.rect(g, x, y + 1, 5, 7, Gfx.argb(a, ab.color()));
-			Gfx.text(g, font, (i + 1) + ". " + ab.name(), x + 10, y, Gfx.argb(a, 0xFFFFFF), true);
-			Gfx.right(g, font, (ab.cooldownTicks() / 20) + "s", x + w, y, Gfx.argb(a, Gfx.MUTED), false);
-			y += 11;
-			for (String line : Gfx.wrap(font, ab.desc(), w - 10)) {
-				Gfx.text(g, font, line, x + 10, y, Gfx.argb(a, 0xA9B1C6), false);
-				y += 10;
+			Gfx.tex(g, Gfx.abilityIcon(ab.id(), false), x, y, 32);
+			int tx = x + 38;
+			Gfx.text(g, font, (i + 1) + ". " + ab.name(), tx, y + 1, Gfx.argb(a, 0xFFFFFF), true);
+			Gfx.right(g, font, (ab.cooldownTicks() / 20) + "s", x + w, y + 1, Gfx.argb(a, Gfx.MUTED), false);
+			int ly = y + 12;
+			for (String line : Gfx.wrap(font, ab.desc(), w - 44)) {
+				Gfx.text(g, font, line, tx, ly, Gfx.argb(a, 0xA9B1C6), false);
+				ly += 10;
 			}
-			y += 6;
+			y = Math.max(y + 34, ly) + 6;
 		}
 		Gfx.text(g, font, "Rebind keys in Options > Controls.", x, y + 2, Gfx.argb((int) (160 * open), 0x7E879C), false);
 		y += 18;

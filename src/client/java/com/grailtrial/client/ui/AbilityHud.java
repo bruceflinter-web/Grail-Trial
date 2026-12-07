@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 public final class AbilityHud {
 	private AbilityHud() {}
 
-	private static final int SLOT = 22;
+	private static final int SLOT = 32;
 	private static final int GAP = 3;
 	private static final boolean[] WAS_COOLING = new boolean[8];
 
@@ -53,12 +53,12 @@ public final class AbilityHud {
 			WAS_COOLING[i] = cooling;
 
 			Gfx.rect(g, x, y0, SLOT, SLOT, Gfx.argb(200, 0x0A0D18));
-			Gfx.frame(g, x, y0, SLOT, SLOT, Gfx.argb(cooling ? 120 : 230, cooling ? 0x666C80 : a.color()));
-			if (!cooling) Gfx.rect(g, x + 1, y0 + SLOT - 3, SLOT - 2, 2, Gfx.argb(210, a.color()));
-
-			String label = cooling ? Gfx.secs(ClientState.cdSeconds(i)) : a.initials();
-			Gfx.centered(g, font, label, x + SLOT / 2, y0 + SLOT / 2 - font.lineHeight / 2 + 1,
-					Gfx.argb(255, cooling ? 0xB0B6C8 : 0xFFFFFF), true);
+			Gfx.tex(g, Gfx.abilityIcon(a.id(), false), x, y0, SLOT);
+			if (cooling) {
+				Gfx.rect(g, x, y0, SLOT, SLOT, Gfx.argb(90, 0x000000));
+				Gfx.centered(g, font, Gfx.secs(ClientState.cdSeconds(i)), x + SLOT / 2, y0 + SLOT / 2 - font.lineHeight / 2 + 1,
+						Gfx.argb(255, 0xFFFFFF), true);
+			}
 
 			if (cooling) {
 				int cover = Math.round((SLOT - 2) * cd);

@@ -1,7 +1,10 @@
 package com.grailtrial.client.ui;
 
+import com.grailtrial.GrailTrial;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -148,6 +151,25 @@ public final class Gfx {
 		for (int[] r : runs) {
 			g.fill(cx + r[0] + ox, cy + r[1] + oy, cx + r[2] + ox, cy + r[1] + 1 + oy, argb);
 		}
+	}
+
+	/* ------------------------------ generated icon textures ------------------------------ */
+
+	/** Draw a square texture 1:1 (textures are generated at exactly the sizes we draw them). */
+	public static void tex(GuiGraphicsExtractor g, Identifier id, int x, int y, int size) {
+		g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0f, 0f, size, size, size, size);
+	}
+
+	public static Identifier abilityIcon(String id, boolean big) {
+		return GrailTrial.id("textures/gui/ability" + (big ? "" : "32") + "/" + id + ".png");
+	}
+
+	public static Identifier servantIcon(String id, boolean big) {
+		return GrailTrial.id("textures/gui/servant" + (big ? "" : "32") + "/" + id + ".png");
+	}
+
+	public static Identifier classIcon(String cls, boolean big) {
+		return GrailTrial.id("textures/gui/class" + (big ? "" : "32") + "/" + cls.toLowerCase() + ".png");
 	}
 
 	public static String secs(double s) {

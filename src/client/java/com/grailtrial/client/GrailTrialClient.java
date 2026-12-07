@@ -27,14 +27,22 @@ public class GrailTrialClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.CastFxS2C.TYPE,
 				(payload, context) -> ClientState.banner(payload.slot()));
 
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientState.reset());
+		ClientPlayNetworking.registerGlobalReceiver(Net.FxS2C.TYPE,
+				(payload, context) -> ClientFx.receive(payload));
+
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			ClientState.reset();
+			ClientFx.reset();
+		});
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, GrailTrial.id("ability_hud"), AbilityHud::extract);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, GrailTrial.id("screen_fx"), ClientFx::extract);
 
 		ClientTickEvents.END_CLIENT_TICK.register(GrailTrialClient::tick);
 	}
 
 	private static void tick(Minecraft mc) {
+		ClientFx.tick(mc);
 		if (mc.player == null) return;
 
 		// only react to keys when no screen is open (screens handle their own keys)

@@ -169,12 +169,15 @@ public class AbilityWheelScreen extends Screen {
 			double mr = (R_IN + R_OUT) / 2.0;
 			int ix = cx + ox + (int) Math.round(Math.cos(mid) * mr);
 			int iy = cy + oy + (int) Math.round(Math.sin(mid) * mr);
-			int half = 11;
-			g.fill(ix - half, iy - half, ix + half, iy + half, Gfx.argb((int) (230 * open), 0x0A0D18));
-			g.outline(ix - half, iy - half, half * 2, half * 2, Gfx.argb(alphaBase, cd > 0 ? 0x555B6E : ab.color()));
-			String label = cd > 0f ? Gfx.secs(ClientState.cdSeconds(i)) : ab.initials();
-			int labelColor = cd > 0f ? 0xFFB0B6C8 : 0xFFFFFFFF;
-			Gfx.centered(g, font, label, ix, iy - font.lineHeight / 2 + 1, Gfx.argb(alphaBase, labelColor & 0xFFFFFF), true);
+			int half = 16;
+			g.fill(ix - half - 1, iy - half - 1, ix + half + 1, iy + half + 1, Gfx.argb((int) (230 * open), 0x0A0D18));
+			Gfx.tex(g, Gfx.abilityIcon(ab.id(), false), ix - half, iy - half, 32);
+			if (cd > 0f) {
+				g.fill(ix - half, iy - half, ix + half, iy + half, Gfx.argb((int) (140 * open), 0x000000));
+				Gfx.centered(g, font, Gfx.secs(ClientState.cdSeconds(i)), ix, iy - font.lineHeight / 2 + 1,
+						Gfx.argb(alphaBase, 0xFFFFFF), true);
+			}
+			if (i == hovered) g.outline(ix - half - 2, iy - half - 2, half * 2 + 4, half * 2 + 4, Gfx.argb(alphaBase, 0xFFFFFF));
 
 			// slot number near the outer edge
 			double nr = R_OUT - 8;
