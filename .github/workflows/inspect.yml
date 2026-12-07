@@ -18,8 +18,10 @@ jobs:
             if unzip -l "$f" 2>/dev/null | grep -q "net/minecraft/client/player/AbstractClientPlayer.class"; then J="$f"; break; fi
           done
           echo "JAR: $J"
-          for c in net.minecraft.world.entity.player.PlayerSkin net.minecraft.client.player.AbstractClientPlayer net.minecraft.client.resources.SkinManager; do
-            echo "=== $c"; javap -p -cp "$J" $c 2>&1 | head -70
+          for c in 'net.minecraft.core.ClientAsset$Texture' 'net.minecraft.core.ClientAsset$ResourceTexture' 'net.minecraft.world.entity.player.PlayerSkin$Patch' net.minecraft.world.entity.player.PlayerModelType net.minecraft.client.entity.ClientAvatarEntity net.minecraft.client.renderer.PlayerSkinRenderCache; do
+            echo "=== $c"; javap -p -cp "$J" "$c" 2>&1 | head -40
           done
-          echo "=== skin-ish classes"
-          unzip -l "$J" | grep -iE "skin|PlayerRenderer|AvatarRenderer|PlayerModel|AvatarRenderState|PlayerRenderState" | awk '{print $4}' | head -60
+          echo "=== callers of getSkin/skin()"
+          for c in net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.player.AbstractClientPlayer net.minecraft.client.renderer.entity.player.AvatarRenderer; do
+            javap -p -c -cp "$J" $c 2>&1 | grep -E "^  [a-z].*\(|getSkin|PlayerSkin" | head -40
+          done
