@@ -571,4 +571,77 @@ public final class Setpiece {
 			});
 		});
 	}
+
+	/** Saber Alter's Excalibur Morgan: sword raised under purple lightning, then a black-red column with a white core
+	 *  tears out of the ground, halo rings climb it, the ground bursts into cubes and a dome of fire closes it. */
+	public static void morganAlter(Ctx c, Vec3 o, Vec3 dir, float dmg) {
+		ServerLevel l = c.level();
+		Vec3 f = Fx.flat(dir).normalize();
+		Vec3 ground = surf(l, o).add(0, 0.08, 0);
+		Vec3 hoverAt = o.add(0, 7, 0);
+		Quat upRot = Quat.axis(0, 0, 1, Math.toRadians(45));
+		Disp sword = Disp.item(l, hoverAt, "minecraft:netherite_sword", Xf.item(0.5).rot(upRot), false);
+		sword.anim(1, 12, Xf.item(12).rot(upRot));
+		sword.kill(60);
+		snd(l, o, "charge_dark", 3.5, 0.7);
+		snd(l, o, "choir_dark", 2.5, 0.8);
+		Show.circle(l, ground, Pal.DARK, 9, 44, 14);
+		Show.circle(l, ground.add(0, 0.04, 0), Pal.RED, 6, 44, -22);
+		Show.circle(l, ground.add(0, 0.08, 0), Pal.PURPLE, 3.4, 44, 30);
+		for (int k = 1; k < 30; k += 2) {
+			Sched.at(sv(l), k, () -> {
+				Vec3 a = hoverAt.add((R.nextDouble() - 0.5) * 4, (R.nextDouble() - 0.2) * 5, (R.nextDouble() - 0.5) * 4);
+				Vec3 g = surf(l, o.add((R.nextDouble() - 0.5) * 18, 0, (R.nextDouble() - 0.5) * 18));
+				Show.line(l, hoverAt.add(0, 5, 0), a.add(f.scale(1)), R.nextBoolean() ? Pal.PURPLE : Pal.RED, 0.14, 3);
+				Show.line(l, a, g.add(0, 0.2, 0), Pal.PURPLE, 0.1, 3);
+				Show.shake(l, o, 60, 0.3, 4);
+			});
+		}
+		Sched.at(sv(l), 30, () -> {
+			snd(l, o, "boom_huge", 6.0, 0.6);
+			Compat.sfxSonic(l, o);
+			Show.slam(l, o, 140, 0xFF2040);
+			Show.shake(l, o, 130, 2.0, 120);
+			// the column: black-red shell, white-hot core, red glow
+			Vec3 base = ground.add(0, -1, 0);
+			Show.pillar(l, base, Pal.DARK, 130, 20, 5, 80, 24);
+			Show.pillar(l, base.add(0, 0.2, 0), Pal.RED, 130, 12, 4, 80, 24);
+			Show.pillar(l, base.add(0, 0.4, 0), Pal.WHITE, 130, 5, 3, 80, 24);
+			Show.expandingSphere(l, ground.add(0, 5, 0), Pal.RED, 20, 8, 8, 20, 18);
+			Show.expandingSphere(l, ground.add(0, 5, 0), Pal.WHITE, 11, 5, 4, 12, -30);
+			// halo rings climbing the column
+			for (int k = 0; k < 6; k++) {
+				final int kk = k;
+				Sched.at(sv(l), 3 + k * 6, () -> {
+					Show.ring(l, ground.add(0, 3 + kk * 8.0, 0), kk % 2 == 0 ? Pal.WHITE : Pal.PURPLE, 6, 26 + kk * 2, 22);
+					Show.ring(l, ground.add(0, 5 + kk * 8.0, 0), Pal.RED, 4, 20 + kk, 18);
+					snd(l, o, "whoosh", 3.0, 0.7 + kk * 0.06);
+				});
+			}
+			// ground bursts into cubes, trench ring, crater
+			Terrain.carve(l, c.p().getUUID(), Terrain.sphere(ground.add(0, -6, 0), 24), ground, 0.3, 1.4, 320);
+			Terrain.ringTrench(l, c.p().getUUID(), ground, 30, 12);
+			Terrain.fling(l, ground, 36, 200, 1.5);
+			Show.spikes(l, ground, 30, 26, 9, "obsidian", 60);
+			trench(c, o.add(f.scale(4)), f, 70, 9.0, 24, dmg);
+			Show.beam(l, ground.add(0, 6, 0), f, 80, 16, Pal.DARK, 4, 30, 14);
+			Show.beam(l, ground.add(0, 6.2, 0), f, 80, 7, Pal.RED, 4, 30, 14);
+			Show.beam(l, ground.add(0, 6.4, 0), f, 80, 2.5, Pal.WHITE, 4, 30, 14);
+			dmg(c, ground, 36, dmg, 1.0);
+			for (int k = 1; k <= 4; k++) {
+				final int kk = k;
+				Sched.at(sv(l), 8 + kk * 8, () -> {
+					Vec3 e = surf(l, o.add(f.scale(kk * 18)));
+					Terrain.fling(l, e, 16, 40, 1.4);
+					Show.shake(l, e, 80, 0.9, 8);
+				});
+			}
+			Sched.at(sv(l), 42, () -> {
+				Vec3 end = surf(l, o.add(f.scale(80)));
+				blast(c, end, 26, dmg, Pal.DARK, 1.0);
+				Show.expandingSphere(l, end.add(0, 8, 0), Pal.ORANGE, 24, 6, 6, 18, 20);
+				snd(l, end, "thunder", 5.0, 0.7);
+			});
+		});
+	}
 }
