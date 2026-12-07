@@ -90,6 +90,26 @@ final class SelfTest {
 			}
 		}
 		final int totalCasts = total;
+		// every finisher set-piece (the real casts above use the plain ability because a fake player has no camera)
+		for (Servant sv : Servants.ALL) {
+			Finishers.Def def = Finishers.get(sv.id());
+			if (def == null) {
+				ServerLogic.FAILS.add("no finisher defined for " + sv.id());
+				continue;
+			}
+			Sched.at(server, t, () -> {
+				reposition(level, fp);
+				int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 22);
+				int before = ServerLogic.FAILS.size() + Disp.FAILURES.size();
+				try {
+					def.run().go(new Fx.Ctx(fp, level, server), new Vec3(0.5, y, 22.5), new Vec3(0, 0, 1), fp.position());
+				} catch (Throwable ex) {
+					ServerLogic.FAILS.add("finisher " + sv.id() + ": " + ex);
+				}
+				GrailTrial.LOGGER.info("SELFTEST finisher {} (new failures so far: {})", sv.id(), ServerLogic.FAILS.size() + Disp.FAILURES.size() - before);
+			});
+			t += 190;
+		}
 		// form-change test: every character with variants cycles to its next form
 		java.util.Set<String> seen = new java.util.HashSet<>();
 		for (Servant sv : Servants.ALL) {
