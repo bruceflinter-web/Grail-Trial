@@ -77,6 +77,21 @@ public final class Net {
 		}
 	}
 
+	public static final int FX_SHAKE = 0, FX_FLASH = 1, FX_BARS = 2, FX_TINT = 3;
+
+	/** Screen effects: kind (shake/flash/bars/tint), an argument (intensity*100 or rgb) and a duration in ticks. */
+	public record FxS2C(int kind, int arg, int ticks) implements CustomPacketPayload {
+		public static final Type<FxS2C> TYPE = new Type<>(GrailTrial.id("fx"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, FxS2C> CODEC =
+				StreamCodec.composite(ByteBufCodecs.VAR_INT, FxS2C::kind, ByteBufCodecs.VAR_INT, FxS2C::arg,
+						ByteBufCodecs.VAR_INT, FxS2C::ticks, FxS2C::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	/* ----------------------------------- wiring ----------------------------------- */
 
 	/** Registers payload types (both sides) and server-side receivers. Client receivers live in the client entrypoint. */
@@ -86,6 +101,7 @@ public final class Net {
 		PayloadTypeRegistry.clientboundPlay().register(ServantSyncS2C.TYPE, ServantSyncS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownS2C.TYPE, CooldownS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CastFxS2C.TYPE, CastFxS2C.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(FxS2C.TYPE, FxS2C.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(SelectServantC2S.TYPE,
 				(payload, context) -> ServerLogic.select(context.player(), payload.servantId()));

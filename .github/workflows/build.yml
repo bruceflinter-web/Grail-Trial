@@ -22,7 +22,7 @@ jobs:
           name: grail-trial-jar
           path: build/libs/*.jar
       - name: Publish release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

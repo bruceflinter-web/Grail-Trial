@@ -24,6 +24,16 @@ public final class Config {
 	public double damageMultiplier = 1.0;
 	/** Global cooldown scaling (0.5 = half cooldowns). */
 	public double cooldownMultiplier = 1.0;
+	/** Abilities destroy terrain (craters, trenches). Chests, spawners, bedrock and fluids are never touched. */
+	public boolean blockDamage = true;
+	/** Hard cap on blocks one cast may remove. */
+	public int maxBlocksPerCast = 30000;
+	/** Destroyed terrain grows back after this many seconds (0 = permanent; /grail undo always works). */
+	public int restoreSeconds = 0;
+	/** Blocks are thrown out as flying debris. */
+	public boolean debris = true;
+	/** Camera shake, flashes and cinematic bars sent to nearby players. */
+	public boolean cameraShake = true;
 
 	private static Config instance = new Config();
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

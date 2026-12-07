@@ -1,5 +1,6 @@
 package com.grailtrial;
 
+import com.grailtrial.fx.Pal;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -32,8 +33,19 @@ public final class ModItems {
 		return Registry.register(BuiltInRegistries.ITEM, key, item);
 	}
 
+	/** Sprite items used only as models by display entities (magic circles, rings, slashes, starbursts). */
+	private static void registerFxItems() {
+		for (Pal p : Pal.ALL) {
+			for (String kind : new String[]{"circle", "ring", "slash", "star"}) {
+				ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, GrailTrial.id("fx_" + kind + "_" + p.name()));
+				register(key, Item::new, new Item.Properties().stacksTo(1));
+			}
+		}
+	}
+
 	/** Called from the mod initializer so the static fields above get evaluated. */
 	public static void init() {
+		registerFxItems();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 				.register(tab -> tab.accept(HOLY_GRAIL));
 	}

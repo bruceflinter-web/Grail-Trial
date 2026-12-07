@@ -6,8 +6,12 @@ import com.grailtrial.ModItems;
 import com.grailtrial.data.Ability;
 import com.grailtrial.data.Servant;
 import com.grailtrial.data.Servants;
+import com.grailtrial.fx.Disp;
+import com.grailtrial.fx.Terrain;
 import com.grailtrial.net.Net;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -97,6 +101,12 @@ public final class ServerLogic {
 		ServerPlayNetworking.send(p, new Net.CastFxS2C(slot));
 	}
 
+	private static int undo(ServerPlayer p, int batches) {
+		int n = Terrain.undo(p.level().getServer(), p.getUUID(), batches);
+		p.sendSystemMessage(Component.literal(n > 0 ? "Restored " + n + " blocks." : "Nothing to restore."));
+		return n;
+	}
+
 	/** Rising spiral of light when a Servant is bound. */
 	private static void summonFx(ServerLevel level, ServerPlayer p, int color) {
 		Vec3 o = p.position();
@@ -120,7 +130,19 @@ public final class ServerLogic {
 	public static void registerEvents() {
 		ServerTickEvents.END_SERVER_TICK.register(Sched::tick);
 
+		ServerLifecycleEvents.SERVER_STARTED.register(Disp::purge);
+		ServerLifecycleEvents.SERVER_STOPPING.register(Disp::purge);
+
+		// Any tagged effect entity that loads without an owner is a leftover from a crash: remove it.
+		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+			if (entity.getTags().contains(Disp.TAG) && !Disp.owns(entity.getUUID())) {
+				Sched.at(world.getServer(), 1, entity::discard);
+			}
+		});
+
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			Terrain.clearAll();
+			Disp.forgetAll();
 			Sched.clear();
 			SERVANT.clear();
 			COOLDOWN_END.clear();
@@ -143,6 +165,16 @@ public final class ServerLogic {
 				ctx.getSource().sendSuccess(() -> Component.translatable("message.grailtrial.given"), false);
 				return 1;
 			}));
+			// /grail undo [batches] : put back blocks your abilities destroyed
+			dispatcher.register(Commands.literal("grail")
+					.then(Commands.literal("undo")
+							.executes(ctx -> undo(ctx.getSource().getPlayerOrException(), 0))
+							.then(Commands.argument("batches", IntegerArgumentType.integer(1, 1000))
+									.executes(ctx -> undo(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "batches")))))
+					.then(Commands.literal("clear").executes(ctx -> {
+						Disp.purge(ctx.getSource().getServer());
+						return 1;
+					})));
 			// /servant <id> : bind without the UI (still obeys the "hold the grail" rule)
 			dispatcher.register(Commands.literal("servant")
 					.then(Commands.argument("id", StringArgumentType.word())

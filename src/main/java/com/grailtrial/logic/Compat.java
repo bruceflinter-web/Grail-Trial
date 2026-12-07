@@ -98,5 +98,9 @@ public final class Compat {
 	public static void sfxHoly(ServerLevel l, Vec3 p) { play(l, p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 0.8f); }
 	public static void sfxThunder(ServerLevel l, Vec3 p) { play(l, p, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.0f, 1.3f); }
 	public static void sfxGate(ServerLevel l, Vec3 p) { play(l, p, SoundEvents.ENCHANTMENT_TABLE_USE, 1.4f, 0.6f); }
+	public static void sfxSonic(ServerLevel l, Vec3 p) { play(l, p, SoundEvents.WARDEN_SONIC_BOOM, 2.0f, 0.8f); }
+	public static void sfxRumble(ServerLevel l, Vec3 p) { play(l, p, SoundEvents.GENERIC_EXPLODE, 2.5f, 0.5f); }
+	public static void sfxRoar(ServerLevel l, Vec3 p) { play(l, p, SoundEvents.ENDER_DRAGON_GROWL, 2.0f, 0.9f); }
+	public static void sfxSmash(ServerLevel l, Vec3 p) { play(l, p, SoundEvents.GENERIC_EXPLODE, 1.8f, 0.7f); }
 	public static void sfxSummon(ServerLevel l, Vec3 p) { play(l, p, SoundEvents.TOTEM_USE, 0.8f, 1.2f); }
 }
