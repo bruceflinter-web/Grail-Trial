@@ -13,11 +13,10 @@ jobs:
       - run: gradle build --no-daemon -x test
       - name: javap
         run: |
-          J=""
-          for f in $(find ~/.gradle .gradle -name "*.jar" -size +5M 2>/dev/null | grep -v sources); do
-            if unzip -l "$f" 2>/dev/null | grep -q "net/minecraft/core/ClientAsset"; then J="$f"; echo "JAR: $f"; break; fi
-          done
-          unzip -l "$J" | awk '{print $4}' | grep -E "ClientAsset|PlayerSkin|PlayerModelType"
-          for c in 'net.minecraft.core.ClientAsset' 'net.minecraft.core.ClientAsset$Texture' 'net.minecraft.core.ClientAsset$ResourceTexture' 'net.minecraft.core.ClientAsset$DownloadedTexture' 'net.minecraft.world.entity.player.PlayerSkin$Patch' net.minecraft.world.entity.player.PlayerModelType; do
-            echo "=== $c"; javap -p -cp "$J" "$c" 2>&1 | head -30
+          find_jar() { for f in $(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -v sources); do if unzip -l "$f" 2>/dev/null | grep -q "$1"; then echo "$f"; return; fi; done; }
+          CP=$(find ~/.gradle .gradle -name "*.jar" -size +2M 2>/dev/null | grep -v sources | tr '\n' ':')
+          echo "FINDING"
+          for pat in "RenderLayer.class" "LivingEntityFeatureRendererRegistrationCallback" "EntityModelLayerRegistry" "SubmitNodeCollector.class" "CapeLayer.class"; do echo "== $pat"; unzip -l $(find_jar "$pat") 2>/dev/null | awk '{print $4}' | grep "$pat" | head -5; done
+          for c in net.minecraft.client.renderer.entity.layers.RenderLayer net.minecraft.client.renderer.entity.layers.CapeLayer net.minecraft.client.renderer.entity.layers.WingsLayer net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.model.player.PlayerModel net.minecraft.client.model.HumanoidModel net.minecraft.client.renderer.SubmitNodeCollector net.minecraft.client.model.geom.builders.CubeListBuilder net.minecraft.client.model.geom.builders.LayerDefinition net.minecraft.client.model.geom.ModelLayerLocation net.minecraft.client.model.geom.ModelPart net.minecraft.client.renderer.entity.state.AvatarRenderState net.minecraft.client.renderer.entity.state.HumanoidRenderState net.minecraft.client.renderer.entity.LivingEntityRenderer net.minecraft.client.model.geom.PartPose net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry net.minecraft.client.renderer.entity.layers.ParrotOnShoulderLayer; do
+            echo "=== $c"; javap -p -cp "$CP" "$c" 2>&1 | head -60
           done
