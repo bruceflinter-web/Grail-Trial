@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p run
           echo "eula=true" > run/eula.txt
-          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nspawn-protection=0\nmax-tick-time=-1\nview-distance=6\nspawn-monsters=false\nmotd=selftest\n' > run/server.properties
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nspawn-protection=0\nmax-tick-time=-1\nview-distance=6\nspawn-monsters=false\nmotd=selftest\npause-when-empty-seconds=-1\n' > run/server.properties
       - name: Boot server and cast every ability
         env:
           GRAILTRIAL_SELFTEST: "1"
