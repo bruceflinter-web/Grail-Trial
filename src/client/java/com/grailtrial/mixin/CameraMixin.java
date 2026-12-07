@@ -26,7 +26,10 @@ public abstract class CameraMixin {
 	@Inject(method = "update", at = @At("TAIL"))
 	private void grailtrial$cutscene(DeltaTracker delta, CallbackInfo ci) {
 		ClientCutscene.Sample s = ClientCutscene.sample(delta.getGameTimeDeltaPartialTick(false));
-		if (s == null) return;
+		if (s == null) {
+			com.grailtrial.client.GlowFx.camPos = position();
+			return;
+		}
 		Vec3 v = position();
 		double a = s.alpha();
 		setPosition(new Vec3(v.x + (s.pos().x - v.x) * a, v.y + (s.pos().y - v.y) * a, v.z + (s.pos().z - v.z) * a));
@@ -34,5 +37,6 @@ public abstract class CameraMixin {
 		while (dy > 180) dy -= 360;
 		while (dy < -180) dy += 360;
 		setRotation((float) (yRot() + dy * a), (float) (xRot() + (s.pitch() - xRot()) * a));
+		com.grailtrial.client.GlowFx.camPos = position();
 	}
 }

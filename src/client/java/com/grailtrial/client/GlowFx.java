@@ -20,6 +20,8 @@ public final class GlowFx {
 
 	private record Inst(int kind, Vec3 pos, float yaw, long startNs, int ticks) {}
 
+	public static Vec3 camPos;
+
 	private static final List<Inst> ACTIVE = new ArrayList<>();
 
 	public static void register() {
@@ -39,7 +41,8 @@ public final class GlowFx {
 		if (ACTIVE.isEmpty()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
-		Vec3 cam = mc.gameRenderer.getMainCamera().position();
+		Vec3 cam = camPos;
+		if (cam == null) return;
 		long now = System.nanoTime();
 		ACTIVE.removeIf(i -> (now - i.startNs()) / 50_000_000.0 > i.ticks());
 		for (Inst in : ACTIVE) {
