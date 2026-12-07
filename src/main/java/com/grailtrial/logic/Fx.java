@@ -260,7 +260,8 @@ public final class Fx {
 			Pal pal = Pal.of(color);
 			ServerLevel l = c.level();
 			Vec3 dir = c.p().getLookAngle();
-			Vec3 start = c.p().getEyePosition().add(dir.scale(1.0)).add(0, -0.35, 0);
+			double lead = Math.min(7.0, 1.0 + radius * 2.2 * 0.45);
+			Vec3 start = c.p().getEyePosition().add(dir.scale(lead)).add(0, -0.35, 0);
 			boolean big = radius >= 1.8;
 			Vec3 end = big && Terrain.enabled()
 					? start.add(dir.scale(range))

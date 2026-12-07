@@ -5,8 +5,8 @@ A free ability test mod for Minecraft Java (Fabric). Right-click the **Holy Grai
 both *Excalibur* and *Excalibur Morgan* as ordinary abilities, no form switching.
 
 Targets **Minecraft 26.2**, Fabric Loader 0.19+, Fabric API, Java 25. Works with **Essential**
-(it is a normal Fabric mod; Essential is a client-side mod and does not conflict). Jar size is well
-under 1 MB, far below the 1 GB limit.
+(it is a normal Fabric mod; Essential is a client-side mod and does not conflict). Jar size is
+under 3 MB, far below the 1 GB limit.
 
 ## Playing
 
@@ -15,20 +15,34 @@ under 1 MB, far below the 1 GB limit.
 | Choose a Servant | Right-click the Holy Grail (or `G`) | Double-click a card or press Enter to bind |
 | Ability wheel | `R` | Click a slice, or press `1`-`8`. `R`/Esc/right-click closes |
 | Quick-cast slots 1-6 | `Z X C V B N` | Slots 7-8 unbound by default |
-| Commands | `/grail`, `/servant <id>` | `/servant` still requires holding the Grail |
+| Commands | `/grail`, `/grail undo`, `/servant <id>` | `/servant` still requires holding the Grail |
 
 **Every key is rebindable** in Options > Controls > Key Binds > *Grail Trial*.
 
+### What abilities look like (v1.1)
+
+Effects are real objects in the world, not particle puffs: giant glowing beams built from stacked
+display entities, spinning magic circles, shockwave rings, floating swords, boulders, black holes and
+star bursts, plus **real destruction**: beams carve trenches, slams and blasts leave craters, blocks are
+thrown as tumbling debris. Everything is vanilla display entities with built-in interpolation, so it renders
+for every player with no client-side mod code. Screen shake, white-outs and cinematic bars play for nearby players.
+
+* Safe by design: chests, spawners and anything with a block entity are never destroyed; bedrock and fluids neither.
+* `/grail undo` puts back what *your* abilities destroyed (`/grail undo 3` = last 3 destruction events).
+* Config (`config/grailtrial.json`): `blockDamage` (false = visuals only), `maxBlocksPerCast`,
+  `restoreSeconds` (destroyed terrain regrows after N seconds, 0 = permanent), `debris`, `cameraShake`.
+* If effect entities are ever left behind: `/grail clear`.
+
 Roster (14): Artoria, Mordred, Nero, Musashi (Saber) - Gilgamesh, Emiya (Archer) - Cu Chulainn,
 Scathach (Lancer) - Medusa (Rider) - Medea, Merlin (Caster) - Hassan (Assassin) - Heracles
-(Berserker) - Jeanne (Ruler). 5-6 abilities each.
+(Berserker) - Jeanne (Ruler). 5-7 abilities each, every one with its own generated icon.
 
 ## Multiplayer / Essential
 
 * **Everyone who joins must have the mod** (custom packets). Install it on the host and on each guest.
 * The server decides everything: Servant, cooldowns, damage. Clients only send "I pressed slot 3",
   so a modified client cannot cheat.
-* Abilities are server-side particle effects, so all players see every cast.
+* Effects are server-side display entities, so all players see every cast.
 * Host an Essential world as usual: the integrated server runs the mod. Config lives in the host's
   `config/grailtrial.json` (PvP on/off, damage and cooldown multipliers, give-grail-on-join).
 * Servant choice lasts for the server session; bind again after a full restart.
@@ -45,7 +59,7 @@ build on your machine is the real test**. See "If the build fails" below.
 1. Install JDK 25 (Temurin) and Gradle 9.6 (or open the folder in IntelliJ IDEA).
 2. Confirm versions at <https://fabricmc.net/develop> and edit `gradle.properties` if needed.
 3. `gradle wrapper --gradle-version 9.6.0` (creates `gradlew`), then `./gradlew build`.
-4. The jar is `build/libs/grail-trial-1.0.0+mc26.2.jar` (NOT the `-sources` one).
+4. The jar is `build/libs/grail-trial-1.1.0+mc26.2.jar` (NOT the `-sources` one).
 
 **Testing in dev:** `./gradlew runClient`.
 

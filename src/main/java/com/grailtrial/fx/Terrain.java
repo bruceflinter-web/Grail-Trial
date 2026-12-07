@@ -276,7 +276,7 @@ public final class Terrain {
 			List<Chunk> chunks = new ArrayList<>();
 			for (Spec s : specs) {
 				Chunk c = new Chunk();
-				String id = BuiltInRegistries.BLOCK.getKey(s.state.getBlock()).getPath();
+				String id = BuiltInRegistries.BLOCK.getKey(s.state.getBlock()).toString();
 				double sc = 0.55 + RNG.nextDouble() * 0.45;
 				Quat start = Quat.axis(RNG.nextDouble() - .5, RNG.nextDouble() - .5, RNG.nextDouble() - .5, RNG.nextDouble() * 3);
 				c.d = Disp.block(level, s.pos, id, Xf.cube(sc).rot(start));

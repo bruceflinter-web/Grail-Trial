@@ -267,7 +267,7 @@ public final class Ults {
 			String blk = ROCK[rnd.nextInt(ROCK.length)];
 			if (s != null) {
 				BlockState st = l.getBlockState(BlockPos.containing(s.x, s.y - 0.5, s.z));
-				blk = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+				blk = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();
 			}
 			ang[i] = a;
 			rad[i] = r;

@@ -58,8 +58,8 @@ public final class Show {
 
 		// muzzle circles
 		for (int i = 0; i < 3; i++) {
-			Vec3 at = o.add(dir.scale(1.0 + i * 1.6));
-			circleFacing(l, at, dir, p, w * (2.6 - i * 0.55), grow + hold + 2, i % 2 == 0 ? 14 : -18);
+			Vec3 at = o.subtract(dir.scale(0.4 + i * 1.7));
+			circleFacing(l, at, dir, p, w * (0.95 - i * 0.2), grow + hold + 2, i % 2 == 0 ? 14 : -18);
 		}
 
 		// impact flare

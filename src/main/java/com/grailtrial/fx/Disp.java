@@ -36,7 +36,11 @@ public final class Disp {
 	/* ------------------------------ spawning ------------------------------ */
 
 	public static Disp block(ServerLevel level, Vec3 pos, String blockId, Xf xf) {
-		return spawn(level, pos, "block_display", "block_state:{Name:\"minecraft:" + blockId + "\"}", xf, 3);
+		return spawn(level, pos, "block_display", "block_state:{Name:\"" + fullId(blockId) + "\"}", xf, 3);
+	}
+
+	private static String fullId(String id) {
+		return id.indexOf(':') >= 0 ? id : "minecraft:" + id;
 	}
 
 	/** Item display. {@code itemId} must include the namespace (e.g. grailtrial:fx_circle_gold or minecraft:diamond_sword). */
@@ -78,7 +82,7 @@ public final class Disp {
 		MinecraftServer s = level.getServer();
 		Sched.at(s, Math.max(1, delay), () -> {
 			if (!LIVE.contains(id)) return;
-			run(level, String.format(Locale.ROOT, "data merge entity %s {block_state:{Name:\"minecraft:%s\"}}", id, blockId));
+			run(level, String.format(Locale.ROOT, "data merge entity %s {block_state:{Name:\"%s\"}}", id, fullId(blockId)));
 		});
 		return this;
 	}
