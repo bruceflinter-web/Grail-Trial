@@ -12,12 +12,12 @@ public class GrailClientTest implements FabricClientGameTest {
 		try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
 			sp.getServer().runCommand("gamemode creative @a");
 			sp.getServer().runCommand("tp @a 0 120 0");
-			ctx.waitTicks(40);
+			ctx.waitTicks(200);
 			ctx.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 			String[] ids = {"artoria", "gilgamesh", "jeanne_alter", "nero_caster", "artoria_alter", "scathach_skadi"};
 			for (String id : ids) {
 				sp.getServer().runCommand("servant " + id);
-				ctx.waitTicks(30);
+				ctx.waitTicks(60);
 				ctx.takeScreenshot("kit_" + id);
 			}
 		}
