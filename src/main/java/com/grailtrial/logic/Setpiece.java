@@ -510,4 +510,64 @@ public final class Setpiece {
 		}
 		Sched.at(sv(l), 1 + anglesDeg.length * gap + 8, () -> blast(c, target, 12, dmg, pal, 0.7));
 	}
+
+	/* ================================== Excalibur Morgan ================================== */
+
+	/**
+	 * The corrupted holy sword: a black greatsword is raised over the head while dark mana and red lightning gather on
+	 * its tip, then it is brought down and a colossal black wave of light with red-violet cracks tears across the land.
+	 */
+	public static void morgan(Ctx c, Vec3 o, Vec3 dir, float dmg) {
+		ServerLevel l = c.level();
+		Vec3 f = Fx.flat(dir).normalize();
+		Vec3 up = new Vec3(0, 1, 0);
+		Vec3 hoverAt = o.add(0, 7.5, 0).add(f.scale(0.5));
+		Quat upRot = Quat.axis(0, 0, 1, Math.toRadians(45));
+		Disp sword = Disp.item(l, hoverAt, "minecraft:netherite_sword", Xf.item(0.5).rot(upRot), false);
+		sword.anim(1, 10, Xf.item(11).rot(upRot));
+		Vec3 tip = o.add(0, 14, 0).add(f.scale(0.5));
+		Vec3 ground = surf(l, o).add(0, 0.08, 0);
+		snd(l, o, "charge_dark", 3.5, 0.75);
+		snd(l, o, "choir_dark", 2.5, 0.8);
+		Show.circle(l, ground, Pal.DARK, 8, 40, 14);
+		Show.circle(l, ground.add(0, 0.04, 0), Pal.RED, 5.2, 40, -22);
+		Show.expandingSphere(l, tip, Pal.DARK, 5.5, 26, 6, 6, 30);
+		for (int k = 2; k < 28; k += 3) {
+			Sched.at(sv(l), k, () -> {
+				double a = R.nextDouble() * Math.PI * 2;
+				Vec3 g = surf(l, o.add(Math.cos(a) * (3 + R.nextDouble() * 8), 0, Math.sin(a) * (3 + R.nextDouble() * 8)));
+				Show.line(l, tip, g.add(0, 0.2, 0), R.nextBoolean() ? Pal.RED : Pal.PURPLE, 0.28, 4);
+				Show.shake(l, o, 60, 0.35, 5);
+			});
+		}
+		Sched.at(sv(l), 28, () -> {
+			Vec3 org = o.add(0, 3.6, 0).add(f.scale(3));
+			Quat fwd = Quat.fromTo(new Vec3(1, 1, 0).normalize(), f);
+			sword.anim(1, 3, Xf.item(12).rot(fwd));
+			sword.moveTo(org.add(f.scale(1)));
+			sword.kill(40);
+			Show.flash(c.p(), 0x1A0030, 8);
+			Show.shake(l, o, 110, 1.8, 60);
+			snd(l, o, "boom_huge", 6.0, 0.7);
+			Compat.sfxSonic(l, o);
+			Show.slash(l, org.add(f.scale(2)), f, 13, 160, 90, Pal.DARK);
+			Show.beam(l, org, f, 72, 17, Pal.DARK, 5, 28, 14);
+			Show.beam(l, org.add(0, 0.2, 0), f, 72, 8, Pal.RED, 5, 28, 14);
+			trench(c, o.add(f.scale(5)), f, 72, 8.0, 22, dmg);
+			Terrain.ringTrench(l, c.p().getUUID(), o, 24, 10);
+			for (int k = 1; k <= 4; k++) {
+				final int kk = k;
+				Sched.at(sv(l), kk * 5, () -> {
+					Vec3 e = surf(l, o.add(f.scale(kk * 17)));
+					Show.ring(l, e.add(0, 0.2, 0), kk % 2 == 0 ? Pal.RED : Pal.DARK, 1, 16, 8);
+					Terrain.fling(l, e, 14, 30, 1.3);
+				});
+			}
+			Sched.at(sv(l), 26, () -> {
+				Vec3 end = surf(l, o.add(f.scale(72)));
+				blast(c, end, 24, dmg, Pal.DARK, 1.0);
+				snd(l, end, "thunder", 5.0, 0.7);
+			});
+		});
+	}
 }

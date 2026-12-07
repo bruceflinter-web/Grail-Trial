@@ -38,7 +38,7 @@ public final class Finishers {
 
 	static {
 		// ----- Artoria line
-		d("artoria", 16, (c, at, f, o) -> Setpiece.giantBlade(c, at, f, "minecraft:golden_sword", 40, D, Pal.GOLD, 64, 50));
+		d("artoria", 30, (c, at, f, o) -> Setpiece.morgan(c, o, f, D));
 		d("artoria_alter", 58, (c, at, f, o) -> {
 			Setpiece.vortex(c, at, 22, 17, 52, "black_concrete", Pal.DARK, D, 190);
 			Sched(c, 60, () -> Setpiece.giantBlade(c, at, f, "minecraft:netherite_sword", 34, D, Pal.DARK, 56, 36));

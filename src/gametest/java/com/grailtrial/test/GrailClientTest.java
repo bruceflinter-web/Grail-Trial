@@ -24,7 +24,7 @@ public class GrailClientTest implements FabricClientGameTest {
 			ctx.waitTicks(200);
 
 			// ---- finisher cutscenes: one per camera rig
-			String[] ults = {"artoria", "artoria_alter", "nero_caster", "nero_bride", "gilgamesh", "merlin"};
+			String[] ults = {"artoria"};
 			int n = 0;
 			for (String id : ults) {
 				sp.getServer().runCommand("tp @a " + (n++ * 160) + " 110 0 0 8");
@@ -34,7 +34,7 @@ public class GrailClientTest implements FabricClientGameTest {
 				cam(ctx, CameraType.THIRD_PERSON_BACK);
 				as(sp, "grail ult");
 				for (int i = 1; i <= 12; i++) {
-					ctx.waitTicks(i == 1 ? 6 : 13);
+					ctx.waitTicks(i == 1 ? 30 : 9);
 					ctx.takeScreenshot("cine_" + id + "_" + (i < 10 ? "0" : "") + i);
 				}
 				ctx.waitTicks(80);
