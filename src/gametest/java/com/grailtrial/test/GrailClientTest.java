@@ -16,7 +16,7 @@ public class GrailClientTest implements FabricClientGameTest {
 			ctx.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 			String[] ids = {"artoria", "gilgamesh", "jeanne_alter", "nero_caster", "artoria_alter", "scathach_skadi"};
 			for (String id : ids) {
-				sp.getServer().runCommand("servant " + id);
+				sp.getServer().runCommand("execute as @a run servant " + id);
 				ctx.waitTicks(60);
 				ctx.takeScreenshot("kit_" + id);
 			}
