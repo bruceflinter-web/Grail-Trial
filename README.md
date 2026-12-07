@@ -133,3 +133,10 @@ The last ability of every form now plays a short cutscene: letterbox bars, a tit
 - The camera is a hidden armor stand that the player's view is attached to with the vanilla set-camera packet, so it works on dedicated servers, LAN and Essential with no client code. The camera is always handed back at the end.
 - Chants are on-screen text. Sounds are synthesised by `tools/gen_sounds.py` (no recorded voice acting, no sampled audio).
 - Config: `cutscenes` (default true), `finisherCraterRadius` (15), `finisherDebris` (260). `/grail ult` casts your finisher.
+
+## Cutscene camera and attack animations (v1.6)
+
+- The cutscene camera is now client side: it forces third person, flies a camera around your character (blended in and out so nothing jumps) and gives it back at the end. Your body is never moved or teleported. A server without the mod on the client simply skips the camera.
+- Every ability cast plays an attack animation on the player model (raise-and-slam, lunge, sweeping slash, cast, bow draw, crouch-and-burst, arms wide, whirl); finishers play a longer one. Other players see it too, and the Servant's 3D model follows it.
+- Every Servant form has its own physical finisher built from display entities and the world's own blocks, not particles or beams: meteors, a plunging colossal blade, a vortex that rips the ground into a spiral, tornadoes, erupting spire fields, sky-falling blade storms, thrown lances, rotating pillars, crossing canyon cuts and a giant blossoming tree. Several forms share a type but differ in material, scale, timing and camera.
+- `/grail undo` still restores the terrain.

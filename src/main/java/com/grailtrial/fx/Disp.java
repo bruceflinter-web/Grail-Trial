@@ -128,7 +128,8 @@ public final class Disp {
 			CommandSourceStack src = s.createCommandSourceStack().withLevel(level).withSuppressedOutput();
 			s.getCommands().getDispatcher().execute(cmd, src);
 		} catch (CommandSyntaxException e) {
-			if (String.valueOf(e.getMessage()).contains("No entity was found")) return;
+			String m = String.valueOf(e.getMessage());
+			if (m.contains("No entity was found") || m.contains("No player was found")) return;
 			fail(cmd, e.getMessage());
 		} catch (Throwable t) {
 			fail(cmd, t.toString());
