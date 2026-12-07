@@ -65,7 +65,7 @@ public class KitLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		if (sid == null) return;
 		Built b = get(sid);
 		if (b == null) return;
-		out.submitModel(b.solid(), state, pose, RenderTypes.entityCutout(b.data().texture()), light, OverlayTexture.NO_OVERLAY, -1, null);
-		out.submitModel(b.glow(), state, pose, RenderTypes.entityCutout(b.data().texture()), FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1, null);
+		out.submitModel(b.solid(), state, pose, RenderTypes.entityCutout(b.data().texture()), light, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+		out.submitModel(b.glow(), state, pose, RenderTypes.entityCutout(b.data().texture()), FULL_BRIGHT, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
 	}
 }

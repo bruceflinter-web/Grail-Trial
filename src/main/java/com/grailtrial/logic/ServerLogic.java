@@ -240,6 +240,17 @@ public final class ServerLogic {
 							.executes(ctx -> undo(ctx.getSource().getPlayerOrException(), 0))
 							.then(Commands.argument("batches", IntegerArgumentType.integer(1, 1000))
 									.executes(ctx -> undo(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "batches")))))
+					// same actions as the keybinds (also used by the CI client test)
+					.then(Commands.literal("cast")
+							.then(Commands.argument("slot", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 9)).executes(ctx -> {
+								cast(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "slot"));
+								return 1;
+							})))
+					.then(Commands.literal("form")
+							.executes(ctx -> {
+								variant(ctx.getSource().getPlayerOrException(), "", 1);
+								return 1;
+							}))
 					.then(Commands.literal("clear").executes(ctx -> {
 						Disp.purge(ctx.getSource().getServer());
 						return 1;
