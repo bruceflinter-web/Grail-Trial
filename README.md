@@ -117,3 +117,11 @@ Most characters now have extra forms with their own skin and their own kit (14 n
 - Changing form plays a transformation cinematic (rune circles, a pillar of light, a white-out, a shockwave) and swaps your skin and abilities at the flash. There is a short cooldown so it cannot be spammed.
 - The Servant picker lists the base characters; their forms are shown in the detail pane.
 - Skins are regenerated with `python3 tools/gen_skins.py`, icons with `python3 tools/gen_assets.py`.
+
+## 3D servant models (v1.4)
+
+Each form now wears real 3D geometry on top of its skin: hair volume, capes, skirts, armour plates, crowns, horns, wings, banners, and floating or orbiting pieces (Gilgamesh's golden gates, Merlin's flowers, Skadi's ice). The pieces follow the vanilla player animation. Glowing parts render fullbright.
+
+- Data: `assets/grailtrial/kits/<form>.json` plus an atlas in `textures/entity/kit/`. Regenerate with `tools/gen_models.py`.
+- Client config: `servantModels` (default true) turns the models off; `servantSkins` controls the skins.
+- Extra commands, same as the keybinds: `/grail cast <slot>` and `/grail form`.
