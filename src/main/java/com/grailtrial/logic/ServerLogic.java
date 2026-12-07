@@ -140,6 +140,7 @@ public final class ServerLogic {
 		if (p.isSpectator() || !p.isAlive()) return;
 		if (!(p.level() instanceof ServerLevel level)) return;
 		if (TRANSFORM_END.getOrDefault(p.getUUID(), 0L) > level.getServer().getTickCount()) return; // mid-transformation
+		if (Cutscenes.busy(p, level.getServer().getTickCount())) return; // mid-cutscene
 
 		Ability a = s.abilities().get(slot);
 		long now = level.getServer().getTickCount();
@@ -151,7 +152,9 @@ public final class ServerLogic {
 
 		Compat.swing(p);
 		try {
-			a.cast().run(new Fx.Ctx(p, level, level.getServer()));
+			final Fx.Ctx ctx = new Fx.Ctx(p, level, level.getServer());
+			boolean finisher = slot == s.abilities().size() - 1 && !Cutscenes.busy(p, now);
+			if (!(finisher && Cutscenes.ult(p, level, s, a, () -> a.cast().run(ctx)))) a.cast().run(ctx);
 		} catch (Throwable t) {
 			GrailTrial.LOGGER.error("Ability {} failed", a.id(), t);
 			FAILS.add(a.id() + ": " + t);
@@ -246,6 +249,12 @@ public final class ServerLogic {
 								cast(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "slot"));
 								return 1;
 							})))
+					.then(Commands.literal("ult").executes(ctx -> {
+						ServerPlayer pl = ctx.getSource().getPlayerOrException();
+						Servant sv = Servants.get(SERVANT.get(pl.getUUID()));
+						if (sv != null) cast(pl, sv.abilities().size() - 1);
+						return 1;
+					}))
 					.then(Commands.literal("form")
 							.executes(ctx -> {
 								variant(ctx.getSource().getPlayerOrException(), "", 1);

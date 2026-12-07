@@ -107,6 +107,11 @@ public final class Terrain {
 	 * {@code power} the outward launch speed. {@code owner} gets the undo entry.
 	 */
 	public static int carve(ServerLevel level, UUID owner, Set<BlockPos> targets, Vec3 center, double flingFrac, double power) {
+		return carve(level, owner, targets, center, flingFrac, power, 70);
+	}
+
+	/** As {@link #carve} with an explicit cap on how many blocks become flying debris (huge finishers use a few hundred). */
+	public static int carve(ServerLevel level, UUID owner, Set<BlockPos> targets, Vec3 center, double flingFrac, double power, int debrisCap) {
 		if (!enabled() || targets.isEmpty()) return 0;
 		int cap = Math.max(100, Config.get().maxBlocksPerCast);
 		List<BlockPos> list = new ArrayList<>(targets);
@@ -117,7 +122,7 @@ public final class Terrain {
 		final Batch batch = new Batch(level.dimension());
 		final int per = 700;
 		final List<BlockPos> work = list;
-		final int[] debrisBudget = {Config.get().debris ? 70 : 0};
+		final int[] debrisBudget = {Config.get().debris ? debrisCap : 0};
 		MinecraftServer server = level.getServer();
 		int steps = (work.size() + per - 1) / per;
 		for (int s = 0; s < steps; s++) {

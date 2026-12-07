@@ -39,6 +39,13 @@ public final class Config {
 	/** Draw each Servant form's extra 3D model (hair, capes, armour, gates, wings) on top of the skin (client-side). */
 	public boolean servantModels = true;
 
+	/** Cinematic finishers: camera cutscene, title card and chant on every Servant's last ability. */
+	public boolean cutscenes = true;
+	/** Radius of the crater a finisher tears out at its target. */
+	public int finisherCraterRadius = 15;
+	/** Flying debris chunks per finisher. */
+	public int finisherDebris = 260;
+
 	private static Config instance = new Config();
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
