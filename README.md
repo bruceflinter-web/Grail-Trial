@@ -1,0 +1,89 @@
+# Grail Trial
+
+A free ability test mod for Minecraft Java (Fabric). Right-click the **Holy Grail**, bind any
+**Servant**, then cast their whole kit from an **ability wheel**. Variants are flattened: Artoria has
+both *Excalibur* and *Excalibur Morgan* as ordinary abilities, no form switching.
+
+Targets **Minecraft 26.2**, Fabric Loader 0.19+, Fabric API, Java 25. Works with **Essential**
+(it is a normal Fabric mod; Essential is a client-side mod and does not conflict). Jar size is well
+under 1 MB, far below the 1 GB limit.
+
+## Playing
+
+| Action | Default key | Notes |
+|---|---|---|
+| Choose a Servant | Right-click the Holy Grail (or `G`) | Double-click a card or press Enter to bind |
+| Ability wheel | `R` | Click a slice, or press `1`-`8`. `R`/Esc/right-click closes |
+| Quick-cast slots 1-6 | `Z X C V B N` | Slots 7-8 unbound by default |
+| Commands | `/grail`, `/servant <id>` | `/servant` still requires holding the Grail |
+
+**Every key is rebindable** in Options > Controls > Key Binds > *Grail Trial*.
+
+Roster (14): Artoria, Mordred, Nero, Musashi (Saber) - Gilgamesh, Emiya (Archer) - Cu Chulainn,
+Scathach (Lancer) - Medusa (Rider) - Medea, Merlin (Caster) - Hassan (Assassin) - Heracles
+(Berserker) - Jeanne (Ruler). 5-6 abilities each.
+
+## Multiplayer / Essential
+
+* **Everyone who joins must have the mod** (custom packets). Install it on the host and on each guest.
+* The server decides everything: Servant, cooldowns, damage. Clients only send "I pressed slot 3",
+  so a modified client cannot cheat.
+* Abilities are server-side particle effects, so all players see every cast.
+* Host an Essential world as usual: the integrated server runs the mod. Config lives in the host's
+  `config/grailtrial.json` (PvP on/off, damage and cooldown multipliers, give-grail-on-join).
+* Servant choice lasts for the server session; bind again after a full restart.
+
+## Building
+
+I could not compile this in my sandbox (no access to Minecraft/Fabric repositories), so **the first
+build on your machine is the real test**. See "If the build fails" below.
+
+**Option A - no installs (easiest):** push this folder to a GitHub repo. The included workflow
+(`.github/workflows/build.yml`) builds it with JDK 25 and uploads the jar as a downloadable artifact.
+
+**Option B - locally:**
+1. Install JDK 25 (Temurin) and Gradle 9.6 (or open the folder in IntelliJ IDEA).
+2. Confirm versions at <https://fabricmc.net/develop> and edit `gradle.properties` if needed.
+3. `gradle wrapper --gradle-version 9.6.0` (creates `gradlew`), then `./gradlew build`.
+4. The jar is `build/libs/grail-trial-1.0.0+mc26.2.jar` (NOT the `-sources` one).
+
+**Testing in dev:** `./gradlew runClient`.
+
+## Installing
+
+Put the jar (plus **Fabric API** and, if you like, **Essential**) in a Fabric 26.2 profile's `mods`
+folder. With the CurseForge app or the Modrinth app, create a Fabric 26.2 profile, add Fabric API,
+Essential, then drag the jar in.
+
+## Publishing to Modrinth and CurseForge
+
+The same jar uploads to both. Required values:
+
+* Loader: **Fabric**. Game version: **26.2** (add 26.3 only after testing and bumping `minecraft` in
+  `fabric.mod.json` and `gradle.properties`). Dependency: **Fabric API** (required).
+* Environment: client **and** server required.
+* License: MIT (included). Set a real author name in `fabric.mod.json`.
+* Icon: `src/main/resources/assets/grailtrial/icon.png`.
+* Heads up: the Servant and skill names belong to a commercial franchise. The mod uses **no** art,
+  audio or text from it, but moderators on either site can still remove fan content, so consider
+  stating in the description that it is an unofficial fan project.
+
+## Adding or changing Servants
+
+Edit `src/main/java/com/grailtrial/data/Servants.java`. Copy a block, change the id/name/colours,
+and compose abilities from the helpers in `logic/Fx.java`: `beam`, `slash`, `nova`, `dash`,
+`leapSlam`, `bolt`, `fan`, `volley`, `sky`, `erupt`, `blink`, `pull`, `stun`, `self`, `team`,
+`foes`, `burn`, `heal`, `dome`, `aura`. Up to 8 abilities per Servant. The wheel, HUD and picker
+adapt automatically.
+
+## If the build fails
+
+Minecraft 26.x renamed many things, and I wrote this from the current Fabric docs without being able
+to compile. Mistakes will be small and concentrated in a few files:
+
+* `logic/Compat.java` - all gameplay API calls (damage, particles, sounds, teleport).
+* `client/Inp.java` - input event accessors. `client/Keys.java` - key mapping imports.
+* `client/ui/*Screen.java` - the `mouseClicked` / `keyPressed` / `mouseScrolled` signatures.
+* `client/GrailTrialClient.java` - the HUD and networking imports.
+
+Paste the compiler errors to Claude and they can be fixed in minutes.
