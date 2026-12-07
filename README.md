@@ -101,3 +101,8 @@ to compile. Mistakes will be small and concentrated in a few files:
 * `client/GrailTrialClient.java` - the HUD and networking imports.
 
 Paste the compiler errors to Claude and they can be fixed in minutes.
+
+
+## Servant skins (v1.2)
+
+Picking a Servant also changes your avatar: every player on the server sees you wearing that Servant's outfit (14 original pixel-art skins, `tools/gen_skins.py`). It is a client-side visual override, so your real Minecraft skin is never touched and comes back if you leave the server. Turn it off for everyone with `"servantSkins": false` in `config/grailtrial.json`.
