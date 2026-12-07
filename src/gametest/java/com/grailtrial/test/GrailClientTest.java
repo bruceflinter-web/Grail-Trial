@@ -24,17 +24,17 @@ public class GrailClientTest implements FabricClientGameTest {
 			ctx.waitTicks(200);
 
 			// ---- finisher cutscenes: one per camera rig
-			String[] ults = {"artoria", "artoria_alter", "merlin", "emiya"};
+			String[] ults = {"artoria", "artoria_alter", "nero_caster", "nero_bride", "gilgamesh", "merlin"};
 			int n = 0;
 			for (String id : ults) {
 				sp.getServer().runCommand("tp @a " + (n++ * 160) + " 110 0 0 8");
 				ctx.waitTicks(160);
 				as(sp, "servant " + id);
 				ctx.waitTicks(60);
-				cam(ctx, CameraType.FIRST_PERSON);
+				cam(ctx, CameraType.THIRD_PERSON_BACK);
 				as(sp, "grail ult");
 				for (int i = 1; i <= 12; i++) {
-					ctx.waitTicks(i == 1 ? 4 : 11);
+					ctx.waitTicks(i == 1 ? 6 : 13);
 					ctx.takeScreenshot("cine_" + id + "_" + (i < 10 ? "0" : "") + i);
 				}
 				ctx.waitTicks(80);
