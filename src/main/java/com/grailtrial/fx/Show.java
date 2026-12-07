@@ -203,6 +203,34 @@ public final class Show {
 		return out;
 	}
 
+	/** Sphere of glass that swells to radius r over {@code grow} ticks, spins while held, then collapses. */
+	public static List<Disp> expandingSphere(ServerLevel l, Vec3 c, Pal p, double r, int grow, int hold, int fade, double spinDegPerTick) {
+		List<Disp> out = new ArrayList<>();
+		double s = r * 1.155;
+		Quat[] start = {Quat.axis(1, 1, 0, 0.6), Quat.axis(0, 1, 1, 1.1), Quat.axis(1, 0, 1, 0.3)};
+		String[] blocks = {p.glass(), "white_stained_glass", p.solid()};
+		for (int i = 0; i < 3; i++) {
+			Disp d = Disp.block(l, c, blocks[i], Xf.cube(0.1).rot(start[i]));
+			double k = i == 2 ? 0.8 : 1.0;
+			d.anim(1, grow, Xf.cube(s * k).rot(Quat.axis(0, 1, 0, 1.2).mul(start[i])));
+			double ang = 1.2;
+			Vec3 axis = i == 1 ? new Vec3(1, 0.3, 0) : new Vec3(0, 1, 0.2);
+			for (int t = grow; t < grow + hold; t += 4) {
+				ang += Math.toRadians(spinDegPerTick * 4) * (i == 1 ? -1 : 1);
+				d.anim(t + 1, 4, Xf.cube(s * k).rot(Quat.axis(axis, ang).mul(start[i])));
+			}
+			d.anim(grow + hold + 1, fade, Xf.cube(0.05).rot(start[i]));
+			d.kill(grow + hold + fade + 2);
+			out.add(d);
+		}
+		Disp core = Disp.block(l, c, "white_concrete", Xf.cube(0.1));
+		core.anim(1, grow, Xf.cube(r * 0.7));
+		core.anim(grow + hold + 1, fade, Xf.cube(0.05));
+		core.kill(grow + hold + fade + 2);
+		out.add(core);
+		return out;
+	}
+
 	/** Ground spikes erupting around a centre (dripstone blocks stretched into fangs). */
 	public static void spikes(ServerLevel l, Vec3 center, double radius, int count, double height, String block, int hold) {
 		for (int i = 0; i < count; i++) {
