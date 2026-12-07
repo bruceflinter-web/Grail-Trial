@@ -15,13 +15,9 @@ jobs:
         run: |
           J=""
           for f in $(find ~/.gradle .gradle -name "*.jar" -size +5M 2>/dev/null | grep -v sources); do
-            if unzip -l "$f" 2>/dev/null | grep -q "net/minecraft/client/player/AbstractClientPlayer.class"; then J="$f"; break; fi
+            if unzip -l "$f" 2>/dev/null | grep -q "net/minecraft/core/ClientAsset"; then J="$f"; echo "JAR: $f"; break; fi
           done
-          echo "JAR: $J"
-          for c in 'net.minecraft.core.ClientAsset$Texture' 'net.minecraft.core.ClientAsset$ResourceTexture' 'net.minecraft.world.entity.player.PlayerSkin$Patch' net.minecraft.world.entity.player.PlayerModelType net.minecraft.client.entity.ClientAvatarEntity net.minecraft.client.renderer.PlayerSkinRenderCache; do
-            echo "=== $c"; javap -p -cp "$J" "$c" 2>&1 | head -40
-          done
-          echo "=== callers of getSkin/skin()"
-          for c in net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.player.AbstractClientPlayer net.minecraft.client.renderer.entity.player.AvatarRenderer; do
-            javap -p -c -cp "$J" $c 2>&1 | grep -E "^  [a-z].*\(|getSkin|PlayerSkin" | head -40
+          unzip -l "$J" | awk '{print $4}' | grep -E "ClientAsset|PlayerSkin|PlayerModelType"
+          for c in 'net.minecraft.core.ClientAsset' 'net.minecraft.core.ClientAsset$Texture' 'net.minecraft.core.ClientAsset$ResourceTexture' 'net.minecraft.core.ClientAsset$DownloadedTexture' 'net.minecraft.world.entity.player.PlayerSkin$Patch' net.minecraft.world.entity.player.PlayerModelType; do
+            echo "=== $c"; javap -p -cp "$J" "$c" 2>&1 | head -30
           done
