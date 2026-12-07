@@ -86,8 +86,6 @@ public final class Cutscenes {
 
 	/** Cast delay: the intro shots play, then the ability itself fires. */
 	private static final int PRE = 34;
-	/** Ticks after the cast at which the huge hit lands at the target. */
-	private static final int HIT_AFTER = 30;
 
 	public static boolean busy(ServerPlayer p, long now) {
 		return BUSY.getOrDefault(p.getUUID(), 0L) > now;
@@ -103,7 +101,7 @@ public final class Cutscenes {
 		return new Info(Rig.HERO, Tone.HOLY, "Noble Phantasm, unseal.", "Show them what I am.");
 	}
 
-	private static void sound(ServerLevel l, Vec3 at, String name, double vol, double pitch, int range) {
+	static void sound(ServerLevel l, Vec3 at, String name, double vol, double pitch, int range) {
 		Disp.run(l, String.format(Locale.ROOT, "execute positioned %.2f %.2f %.2f run playsound grailtrial:cine.%s master @a[distance=..%d] %.2f %.2f %.2f %.2f %.2f",
 				at.x, at.y, at.z, name, range, at.x, at.y, at.z, vol, pitch, 0.0));
 	}
@@ -130,6 +128,8 @@ public final class Cutscenes {
 	public static boolean ult(ServerPlayer p, ServerLevel l, Servant s, Ability a, Runnable cast) {
 		if (!canPlay(p)) return false;
 		Info in = info(s);
+		Finishers.Def def = Finishers.get(s.id());
+		final int HIT_AFTER = def != null ? def.hit() : 30;
 		Pal pal = Pal.of(a.color());
 		Vec3 o = p.position();
 		Vec3 eye = p.getEyePosition();
@@ -146,7 +146,7 @@ public final class Cutscenes {
 		Vec3 head = o.add(0, 1.65, 0), chest = o.add(0, 1.2, 0);
 		java.util.ArrayList<Cine.Shot> shots = new java.util.ArrayList<>();
 		// 1) face close-up, 2) hero orbit - the same for every rig, with a different feel
-		shots.add(Cine.line(16, rel(o, fl, rt, 2.8, 0.7, 1.7), rel(o, fl, rt, 1.5, 0.3, 1.75), head, head));
+		shots.add(Cine.line(16, rel(o, fl, rt, -3.4, 0.6, 2.4), rel(o, fl, rt, 2.2, 0.5, 1.8), chest.add(fl.scale(1.5)), head));
 		double base = Math.atan2(-fl.z, -fl.x); // angle pointing from the caster back along -forward
 		double front = Math.atan2(fl.z, fl.x);
 		shots.add(Cine.orbit(PRE - 16, o, 4.2, 6.0, front + 0.3, front + 2.5, 1.3, 3.4, chest, chest.add(0, 0.6, 0)));
@@ -219,20 +219,66 @@ public final class Cutscenes {
 			});
 		}
 
-		// --- the ability itself ---
+		// --- attack animation on the player's body (never moves the player) ---
+		int pose = poseFor(s, in);
+		sendPose(l, p, pose, PRE + HIT_AFTER + 12);
+
+		// --- the set-piece itself ---
 		Sched.at(l.getServer(), PRE, () -> {
 			if (p.isRemoved() || !p.isAlive()) return;
 			try {
-				cast.run();
+				if (def != null) def.run().go(new Fx.Ctx(p, l, l.getServer()), impact, fl, o);
+				else {
+					cast.run();
+					Sched.at(l.getServer(), HIT_AFTER, () -> finale(l, p, impact, pal, total));
+				}
 			} catch (Throwable t) {
 				com.grailtrial.GrailTrial.LOGGER.error("Finisher {} failed", a.id(), t);
 				ServerLogic.FAILS.add(a.id() + ": " + t);
 			}
 		});
-
-		// --- the massive hit ---
-		Sched.at(l.getServer(), PRE + HIT_AFTER, () -> finale(l, p, impact, pal, total));
 		return true;
+	}
+
+	private static int poseFor(Servant s, Info in) {
+		return switch (s.id()) {
+			case "emiya" -> 4;
+			case "musashi", "mordred", "emiya_assassin" -> 2;
+			case "gilgamesh", "gilgamesh_child", "gilgamesh_caster", "merlin", "jeanne" -> 6;
+			case "nero_bride", "medusa", "jeanne_alter" -> 7;
+			case "heracles", "artoria_lily", "artoria" -> 0;
+			default -> switch (in.rig) {
+				case HERO -> 0;
+				case LOW -> 5;
+				case TOP -> 3;
+				default -> 1;
+			};
+		};
+	}
+
+	static void sendPose(ServerLevel l, ServerPlayer p, int pose, int ticks) {
+		var pkt = new com.grailtrial.net.Net.PoseS2C(p.getStringUUID(), pose, ticks);
+		for (ServerPlayer o : l.players()) {
+			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(o, com.grailtrial.net.Net.PoseS2C.TYPE)) {
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(o, pkt);
+			}
+		}
+	}
+
+	/** A short attack animation for an ordinary ability cast, chosen from the Servant's class. */
+	public static void castPose(ServerLevel l, ServerPlayer p, Servant s, int slot) {
+		if (p instanceof FakePlayer) return;
+		int base = switch (s.cls()) {
+			case SABER, ASSASSIN -> 2;
+			case LANCER, RIDER -> 1;
+			case ARCHER -> 4;
+			case CASTER -> 3;
+			case BERSERKER -> 0;
+			case RULER -> 6;
+			case AVENGER -> 5;
+		};
+		int pose = slot % 3 == 2 ? (base == 3 ? 6 : 7) : base;
+		sendPose(l, p, pose, pose == 7 ? 22 : 16);
 	}
 
 	private static Vec3 rel(Vec3 o, Vec3 fwd, Vec3 right, double f, double r, double up) {

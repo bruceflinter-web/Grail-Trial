@@ -29,6 +29,10 @@ public class GrailTrialClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.CastFxS2C.TYPE,
 				(payload, context) -> ClientState.banner(payload.slot()));
 
+		ClientPlayNetworking.registerGlobalReceiver(Net.CutsceneS2C.TYPE,
+				(payload, context) -> ClientCutscene.start(payload.ticks(), payload.frames()));
+		ClientPlayNetworking.registerGlobalReceiver(Net.PoseS2C.TYPE,
+				(payload, context) -> PoseAnim.play(payload.playerUuid(), payload.pose(), payload.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.FxS2C.TYPE,
 				(payload, context) -> ClientFx.receive(payload));
 
@@ -36,6 +40,8 @@ public class GrailTrialClient implements ClientModInitializer {
 			ClientState.reset();
 			ClientFx.reset();
 			ClientSkins.reset();
+			ClientCutscene.reset();
+			PoseAnim.reset();
 		});
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, GrailTrial.id("ability_hud"), AbilityHud::extract);
@@ -46,6 +52,7 @@ public class GrailTrialClient implements ClientModInitializer {
 
 	private static void tick(Minecraft mc) {
 		ClientFx.tick(mc);
+		ClientCutscene.tick(mc);
 		if (mc.player == null) return;
 
 		// only react to keys when no screen is open (screens handle their own keys)

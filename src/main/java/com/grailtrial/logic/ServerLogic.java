@@ -154,7 +154,10 @@ public final class ServerLogic {
 		try {
 			final Fx.Ctx ctx = new Fx.Ctx(p, level, level.getServer());
 			boolean finisher = slot == s.abilities().size() - 1 && !Cutscenes.busy(p, now);
-			if (!(finisher && Cutscenes.ult(p, level, s, a, () -> a.cast().run(ctx)))) a.cast().run(ctx);
+			if (!(finisher && Cutscenes.ult(p, level, s, a, () -> a.cast().run(ctx)))) {
+				a.cast().run(ctx);
+				Cutscenes.castPose(level, p, s, slot);
+			}
 		} catch (Throwable t) {
 			GrailTrial.LOGGER.error("Ability {} failed", a.id(), t);
 			FAILS.add(a.id() + ": " + t);

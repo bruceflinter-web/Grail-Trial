@@ -1,21 +1,13 @@
 package com.grailtrial.logic;
 
-import com.grailtrial.GrailTrial;
-import com.grailtrial.fx.Disp;
-import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
 
 /**
- * Cutscene camera director. A hidden armor stand is flown along scripted shots and the player's camera is attached
- * to it with the vanilla "set camera" packet, so it works on any server and with Essential - no client code needed.
- * Whatever happens, the camera is handed back to the player at the end.
+ * Cutscene camera director: builds scripted shots and ships them to the client, which flies its own third-person camera.
  */
 public final class Cine {
 	private Cine() {}
@@ -73,74 +65,29 @@ public final class Cine {
 
 	/* ------------------------------ playback ------------------------------ */
 
-	private static double yawOf(Vec3 d) {
-		return Math.toDegrees(Math.atan2(-d.x, d.z));
-	}
-
-	private static double pitchOf(Vec3 d) {
-		return -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
-	}
-
-	/** Starts the shots now. Returns the number of ticks the cutscene lasts (0 if it could not start). */
+	/**
+	 * Samples the shots once per tick and sends them to the player. The CLIENT then forces third person and flies
+	 * its own camera along them (smoothly blended in and out), so the player's body never moves - it just plays
+	 * the attack animation while the camera works around it. Returns the cutscene length in ticks.
+	 */
 	public static int play(ServerPlayer p, ServerLevel level, List<Shot> shots) {
 		if (shots.isEmpty() || p.connection == null) return 0;
+		if (!net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, com.grailtrial.net.Net.CutsceneS2C.TYPE)) return 0;
 		int total = total(shots);
-		Cam first = shots.get(0).at(0);
-		UUID id = UUID.randomUUID();
-		long m = id.getMostSignificantBits(), l = id.getLeastSignificantBits();
-		Vec3 d0 = first.look().subtract(first.pos());
-		Disp.run(level, String.format(Locale.ROOT,
-				"summon minecraft:armor_stand %.3f %.3f %.3f {UUID:[I;%d,%d,%d,%d],Invisible:1b,NoGravity:1b,Marker:1b,Silent:1b,"
-						+ "Invulnerable:1b,Tags:[\"gt_cam\"],Rotation:[%.2ff,%.2ff]}",
-				first.pos().x, first.pos().y, first.pos().z, (int) (m >> 32), (int) m, (int) (l >> 32), (int) l,
-				(float) yawOf(d0), (float) pitchOf(d0)));
-		var server = level.getServer();
-		boolean[] attached = {false};
-		double[] lastYaw = {yawOf(d0)};
-		Runnable release = () -> {
-			try {
-				if (attached[0] && p.connection != null) p.connection.send(new ClientboundSetCameraPacket(p));
-			} catch (Throwable t) {
-				GrailTrial.LOGGER.warn("camera release failed", t);
-			}
-			attached[0] = false;
-			Disp.run(level, "kill " + id);
-		};
-		int tick = 0;
+		java.util.ArrayList<Float> frames = new java.util.ArrayList<>(total * 6);
 		for (Shot shot : shots) {
 			for (int i = 0; i < shot.ticks(); i++) {
-				final int at = tick++;
-				final Shot sh = shot;
-				final double u = shot.ticks() <= 1 ? 1 : i / (double) (shot.ticks() - 1);
-				Sched.at(server, Math.max(1, at), () -> {
-					try {
-						if (p.isRemoved() || !p.isAlive()) {
-							release.run();
-							return;
-						}
-						Entity cam = level.getEntity(id);
-						if (cam == null) return;
-						if (!attached[0] && at >= 1) {
-							p.connection.send(new ClientboundSetCameraPacket(cam));
-							attached[0] = true;
-						}
-						Cam c = sh.at(u);
-						Vec3 d = c.look().subtract(c.pos());
-						double yaw = yawOf(d);
-						while (yaw - lastYaw[0] > 180) yaw -= 360;
-						while (yaw - lastYaw[0] < -180) yaw += 360;
-						lastYaw[0] = yaw;
-						Disp.run(level, String.format(Locale.ROOT, "tp %s %.3f %.3f %.3f %.2f %.2f",
-								id, c.pos().x, c.pos().y, c.pos().z, yaw, pitchOf(d)));
-					} catch (Throwable t) {
-						GrailTrial.LOGGER.warn("cutscene tick failed", t);
-						release.run();
-					}
-				});
+				double u = shot.ticks() <= 1 ? 1 : i / (double) (shot.ticks() - 1);
+				Cam c = shot.at(u);
+				frames.add((float) c.pos().x);
+				frames.add((float) c.pos().y);
+				frames.add((float) c.pos().z);
+				frames.add((float) c.look().x);
+				frames.add((float) c.look().y);
+				frames.add((float) c.look().z);
 			}
 		}
-		Sched.at(server, total + 1, release);
-		Sched.at(server, total + 20, release); // belt and braces
+		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new com.grailtrial.net.Net.CutsceneS2C(total, frames));
 		return total;
 	}
 }

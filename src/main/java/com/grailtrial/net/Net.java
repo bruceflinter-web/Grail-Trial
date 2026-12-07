@@ -66,6 +66,32 @@ public final class Net {
 		}
 	}
 
+	/** A cutscene: {@code frames} holds 6 floats per tick (camera x,y,z then look-at x,y,z). The client flies the camera along it. */
+	public record CutsceneS2C(int ticks, java.util.List<Float> frames) implements CustomPacketPayload {
+		public static final Type<CutsceneS2C> TYPE = new Type<>(GrailTrial.id("cutscene"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, CutsceneS2C> CODEC =
+				StreamCodec.composite(ByteBufCodecs.VAR_INT, CutsceneS2C::ticks,
+						ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list(4000)), CutsceneS2C::frames, CutsceneS2C::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** Plays an attack animation on a player (pose ids are defined client side in PoseAnim). */
+	public record PoseS2C(String playerUuid, int pose, int ticks) implements CustomPacketPayload {
+		public static final Type<PoseS2C> TYPE = new Type<>(GrailTrial.id("pose"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, PoseS2C> CODEC =
+				StreamCodec.composite(ByteBufCodecs.STRING_UTF8, PoseS2C::playerUuid, ByteBufCodecs.VAR_INT, PoseS2C::pose,
+						ByteBufCodecs.VAR_INT, PoseS2C::ticks, PoseS2C::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	/** Tells every client which Servant skin a player should wear (empty string = their normal skin). */
 	public record SkinSyncS2C(String playerUuid, String servantId) implements CustomPacketPayload {
 		public static final Type<SkinSyncS2C> TYPE = new Type<>(GrailTrial.id("skin_sync"));
@@ -125,6 +151,8 @@ public final class Net {
 		PayloadTypeRegistry.serverboundPlay().register(VariantC2S.TYPE, VariantC2S.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ServantSyncS2C.TYPE, ServantSyncS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SkinSyncS2C.TYPE, SkinSyncS2C.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(CutsceneS2C.TYPE, CutsceneS2C.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(PoseS2C.TYPE, PoseS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownS2C.TYPE, CooldownS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CastFxS2C.TYPE, CastFxS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(FxS2C.TYPE, FxS2C.CODEC);

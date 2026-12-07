@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "com.grailtrial.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["AbstractClientPlayerMixin", "AvatarRendererMixin", "LivingEntityRendererAccessor"],
+  "client": ["AbstractClientPlayerMixin", "AvatarRendererMixin", "LivingEntityRendererAccessor", "CameraMixin", "PlayerModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }
