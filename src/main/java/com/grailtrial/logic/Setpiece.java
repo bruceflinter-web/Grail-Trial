@@ -667,6 +667,26 @@ public final class Setpiece {
 		blast(c, at, rad, dmg, pal, rad >= 30 ? 1.0 : 0.6);
 		aftermath(c, at, rad, kind);
 		Show.slam(c.level(), at, 220, rgb);
+		ServerLevel lv = c.level();
+		final Vec3 fa = at;
+		Cutscenes.sound(lv, fa, "boom_huge", 6.0, 0.55, 240);
+		Cutscenes.sound(lv, fa, "minecraft:entity.generic.explode", 6.0, 0.5, 240);
+		Cutscenes.sound(lv, fa, "minecraft:entity.generic.explode", 6.0, 0.35, 240);
+		Show.shake(lv, fa, 240, 1.2 + rad / 30.0, 40);
+		// the sound of a far blast arrives late, then rolls
+		Sched.at(sv(lv), 14, () -> Cutscenes.sound(lv, c.p().position(), "minecraft:entity.lightning_bolt.thunder", 5.0, 0.5, 260));
+		Sched.at(sv(lv), 30, () -> Cutscenes.sound(lv, c.p().position(), "debris", 4.0, 0.5, 200));
+		// cook-off: secondary detonations and collapsing debris for several seconds
+		int n = (int) Math.min(10, 3 + rad / 8);
+		for (int i = 0; i < n; i++) {
+			final int ii = i;
+			Sched.at(sv(lv), 18 + i * 9, () -> {
+				Vec3 q = fa.add((R.nextDouble() - 0.5) * rad * 1.6, 0, (R.nextDouble() - 0.5) * rad * 1.6);
+				Terrain.fling(lv, q, rad * 0.5, 40, 0.9);
+				Cutscenes.sound(lv, q, ii % 2 == 0 ? "minecraft:entity.generic.explode" : "crack", 4.0, 0.6 + R.nextDouble() * 0.3, 200);
+				Show.shake(lv, fa, 200, 0.6, 10);
+			});
+		}
 	}
 
 	public static final double MORGAN_DIST = 180;
@@ -693,24 +713,24 @@ public final class Setpiece {
 		Show.circle(l, ground.add(0, 0.08, 0), Pal.PURPLE, 2.4, 44, 30);
 		Show.glow(l, Show.GLOW_MORGAN, ground, f, 170, 0);
 		for (int k = 1; k < 24; k += 2) {
-			Sched.at(sv(l), k, () -> {
+			Sched.at(sv(l), com.grailtrial.net.Net.T(k), () -> {
 				Vec3 a = hands.add((R.nextDouble() - 0.5) * 3, R.nextDouble() * 7, (R.nextDouble() - 0.5) * 3);
 				Show.line(l, hands, a, R.nextBoolean() ? Pal.PURPLE : Pal.RED, 0.1, 3);
 				Show.shake(l, o, 50, 0.3, 4);
 			});
 		}
-		Sched.at(sv(l), 24, () -> Cutscenes.sendPose(l, c.p(), 2, 30));
-		Sched.at(sv(l), 26, () -> {
+		Sched.at(sv(l), com.grailtrial.net.Net.T(24), () -> Cutscenes.sendPose(l, c.p(), 2, com.grailtrial.net.Net.T(30)));
+		Sched.at(sv(l), com.grailtrial.net.Net.T(26), () -> {
 			snd(l, o, "boom_huge", 6.0, 0.6);
 			Compat.sfxSonic(l, o);
 			Show.slam(l, o, 200, 0xFF1040);
 			Show.shake(l, o, 160, 1.8, 90);
 			dmg(c, o.add(f.scale(60)), 60, dmg, 1.0);
-			trench(c, o.add(f.scale(26)), f, MORGAN_DIST - 26, 8.0, 40, dmg);
+			trench(c, o.add(f.scale(26)), f, MORGAN_DIST - 26, 8.0, com.grailtrial.net.Net.T(40), dmg);
 		});
 		for (int i = 0; i < STAGE.length; i++) {
 			final int ii = i;
-			Sched.at(sv(l), STAGE_T[i], () -> {
+			Sched.at(sv(l), com.grailtrial.net.Net.T(STAGE_T[i]), () -> {
 				Vec3 p = surf(l, o.add(f.scale(STAGE[ii])));
 				blast(c, p, STAGE_R[ii], dmg, ii % 2 == 0 ? Pal.RED : Pal.PURPLE, ii == 3 ? 1.0 : 0.6);
 				aftermath(c, p, STAGE_R[ii], After.FIRE);
@@ -719,14 +739,14 @@ public final class Setpiece {
 				snd(l, p, ii == 3 ? "thunder" : "boom_huge", 6.0, 0.7 + ii * 0.05);
 				if (ii == 3) {
 					// three-part finale: flash fireball -> shockwave dome -> mountain-high column of fire
-					Sched.at(sv(l), 0, () -> Show.glow(l, Show.GLOW_MORGAN + 1, p, f, 60, (int) (STAGE_R[3] * 1.1)));
-					Sched.at(sv(l), 8, () -> {
+					Sched.at(sv(l), com.grailtrial.net.Net.T(0), () -> Show.glow(l, Show.GLOW_MORGAN + 1, p, f, 60, (int) (STAGE_R[3] * 1.1)));
+					Sched.at(sv(l), com.grailtrial.net.Net.T(8), () -> {
 						Show.glow(l, Show.GLOW_MORGAN + 1, p, f, 80, (int) (STAGE_R[3] * 3.4));
 						Show.slam(l, p, 220, 0xFF6020);
 						snd(l, p, "boom_huge", 6.0, 0.6);
 						Show.shake(l, p, 200, 2.2, 80);
 					});
-					Sched.at(sv(l), 18, () -> {
+					Sched.at(sv(l), com.grailtrial.net.Net.T(18), () -> {
 						Show.glow(l, Show.GLOW_MORGAN + 2, p, f, 110, (int) STAGE_R[3]);
 						Show.slam(l, p, 220, 0xFFB030);
 						snd(l, p, "thunder", 6.0, 0.5);
@@ -735,7 +755,7 @@ public final class Setpiece {
 					Show.spikes(l, p, 30, 28, 12, "obsidian", 50);
 					for (int k = 0; k < 4; k++) {
 						final int kk = k;
-						Sched.at(sv(l), 3 + kk * 4, () -> Show.ring(l, p.add(0, 0.2, 0), kk % 2 == 0 ? Pal.RED : Pal.PURPLE, 4, 40 + kk * 16, 14));
+						Sched.at(sv(l), com.grailtrial.net.Net.T(3 + kk * 4), () -> Show.ring(l, p.add(0, 0.2, 0), kk % 2 == 0 ? Pal.RED : Pal.PURPLE, 4, 40 + kk * 16, 14));
 					}
 				}
 			});

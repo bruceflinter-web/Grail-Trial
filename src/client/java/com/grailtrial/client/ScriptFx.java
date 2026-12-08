@@ -37,7 +37,7 @@ public final class ScriptFx {
 		long now = System.nanoTime();
 		ACTIVE.removeIf(i -> (now - i.startNs()) / 50_000_000.0 > i.ticks() + 4);
 		for (Inst in : ACTIVE) {
-			final float t = (now - in.startNs()) / 50_000_000f;
+			final float t = (now - in.startNs()) / 50_000_000f / com.grailtrial.net.Net.TIME;
 			ps.pushPose();
 			ps.translate(in.pos().x - cam.x, in.pos().y - cam.y, in.pos().z - cam.z);
 			sub.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> render(pose, vc, in, t));

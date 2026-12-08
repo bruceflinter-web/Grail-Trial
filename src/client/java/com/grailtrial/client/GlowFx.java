@@ -48,7 +48,7 @@ public final class GlowFx {
 		long now = System.nanoTime();
 		ACTIVE.removeIf(i -> (now - i.startNs()) / 50_000_000.0 > i.ticks());
 		for (Inst in : ACTIVE) {
-			float t = (now - in.startNs()) / 50_000_000f; // ticks since start
+			float t = (now - in.startNs()) / 50_000_000f / com.grailtrial.net.Net.TIME; // authored ticks since start
 			ps.pushPose();
 			ps.translate(in.pos().x - cam.x, in.pos().y - cam.y, in.pos().z - cam.z);
 			final float tt = t, yaw = in.yaw();

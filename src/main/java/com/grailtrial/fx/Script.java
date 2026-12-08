@@ -147,7 +147,7 @@ public final class Script {
 		for (E e : pending) e.commit();
 		if (data.size() > 5900) return;
 		var pkt = new Net.ScriptS2C((int) Math.round(origin.x * 8), (int) Math.round(origin.y * 8), (int) Math.round(origin.z * 8),
-				Math.round(yawDeg), ticks, new ArrayList<>(data));
+				Math.round(yawDeg), Net.T(ticks), new ArrayList<>(data));
 		for (ServerPlayer pl : level.players()) {
 			if (pl.position().distanceTo(origin) < 320 && ServerPlayNetworking.canSend(pl, Net.ScriptS2C.TYPE)) ServerPlayNetworking.send(pl, pkt);
 		}

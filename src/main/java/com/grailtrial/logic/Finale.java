@@ -21,9 +21,13 @@ final class Finale {
 	private static final float D = 45f;
 
 	private static void at(Ctx c, int delay, Runnable r) {
-		Sched.at(c.server(), delay, () -> {
+		Sched.at(c.server(), com.grailtrial.net.Net.T(delay), () -> {
 			if (!c.p().isRemoved() && c.p().isAlive()) r.run();
 		});
+	}
+
+	private static void trench(Ctx c, Vec3 from, Vec3 dir, double len, double r, int ticks, float dmg) {
+		Setpiece.trench(c, from, dir, len, r, com.grailtrial.net.Net.T(ticks), dmg);
 	}
 
 	private static Vec3 ground(Ctx c, Vec3 o, Vec3 f, double fwd, double right) {
@@ -65,7 +69,7 @@ final class Finale {
 		at(c, 26, () -> {
 			Cutscenes.sound(l, o, "boom_huge", 5, 0.8, 120);
 			Show.slam(l, o, 200, 0xFFD45A);
-			Setpiece.trench(c, o.add(f.scale(24)), f, dz - 28, 7.0, 36, D);
+			trench(c, o.add(f.scale(24)), f, dz - 28, 7.0, 36, D);
 		});
 		at(c, 44, () -> Setpiece.stage(c, end, 38, D, Pal.GOLD, After.HOLY, 0xFFD45A));
 		at(c, 56, () -> Setpiece.stage(c, ground(c, o, f, dz * 0.55, 8), 18, D * 0.6f, Pal.WHITE, After.HOLY, 0xFFFFFF));
@@ -101,7 +105,7 @@ final class Finale {
 			Show.glow(l, Show.GLOW_MORGAN + 1, end, f, 70, 80);
 			Cutscenes.sound(l, end, "thunder", 6, 0.8, 140);
 		});
-		at(c, 60, () -> Setpiece.trench(c, o.add(f.scale(26)), f, dz - 30, 5.0, 14, D * 0.6f));
+		at(c, 60, () -> trench(c, o.add(f.scale(26)), f, dz - 30, 5.0, 14, D * 0.6f));
 	}
 
 	/** Lily: a ring of golden swords hangs in the sky and falls in volleys, each stabbing the ground in a bloom of petals. */
@@ -158,7 +162,7 @@ final class Finale {
 		at(c, 30, () -> {
 			Cutscenes.sound(l, o, "boom_huge", 5, 1.0, 120);
 			Show.slam(l, o, 200, 0xFF1830);
-			Setpiece.trench(c, o.add(f.scale(24)), f, dz - 28, 7.0, 34, D);
+			trench(c, o.add(f.scale(24)), f, dz - 28, 7.0, 34, D);
 		});
 		for (int k = 0; k < 3; k++) {
 			final int kk = k;
@@ -283,7 +287,7 @@ final class Finale {
 	}
 
 	private static void pose(Ctx c, int pose, int ticks) {
-		Cutscenes.sendPose(c.level(), c.p(), pose, ticks);
+		Cutscenes.sendPose(c.level(), c.p(), pose, com.grailtrial.net.Net.T(ticks));
 	}
 
 	/** Musashi: space itself is cut: crossing blade-lines in white and cyan, a black tear, ground scarred by long straight cuts. */
@@ -311,7 +315,7 @@ final class Finale {
 			at(c, 32 + k * 4, () -> {
 				double a = kk * Math.PI / 4;
 				Vec3 dir = new Vec3(Math.cos(a) * f.x - Math.sin(a) * f.z, 0, Math.cos(a) * f.z + Math.sin(a) * f.x);
-				Setpiece.trench(c, end.subtract(dir.scale(46)), dir, 92, 3.2, 10, D * 0.5f);
+				trench(c, end.subtract(dir.scale(46)), dir, 92, 3.2, 10, D * 0.5f);
 			});
 		}
 		at(c, 50, () -> Setpiece.stage(c, end, 30, D, Pal.WHITE, After.STONE, 0xBFF4FF));
@@ -349,7 +353,7 @@ final class Finale {
 			final int ww = w;
 			at(c, 34 + w * 7, () -> Setpiece.stage(c, ground(c, o, f, dz + (ww - 2) * 11, (ww % 2 == 0 ? -1 : 1) * 14), 15 + ww, D * 0.4f, Pal.GOLD, After.HOLY, 0xFFC83A));
 		}
-		at(c, 58, () -> Setpiece.trench(c, o.add(f.scale(24)), f, dz - 28, 6.5, 22, D));
+		at(c, 58, () -> trench(c, o.add(f.scale(24)), f, dz - 28, 6.5, 22, D));
 		at(c, 78, () -> Setpiece.stage(c, end, 42, D, Pal.RED, After.FIRE, 0xFF2030));
 	}
 
@@ -557,7 +561,7 @@ final class Finale {
 		for (int i = -2; i <= 1; i++) {
 			final int ii = i;
 			Vec3 side = new Vec3(-f.z, 0, f.x);
-			at(c, 12 + (i + 2) * 3, () -> Setpiece.trench(c, o.add(side.scale(ii * 7 + 3.5)).add(f.scale(24)), f, dz - 24, 3.4, 30, D * 0.6f));
+			at(c, 12 + (i + 2) * 3, () -> trench(c, o.add(side.scale(ii * 7 + 3.5)).add(f.scale(24)), f, dz - 24, 3.4, 30, D * 0.6f));
 		}
 		at(c, 40, () -> Setpiece.stage(c, ground(c, o, f, dz * 0.6, 0), 20, D * 0.5f, Pal.RED, After.VOID, 0xE01020));
 		at(c, 60, () -> Setpiece.stage(c, end, 34, D, Pal.RED, After.VOID, 0xE01020));
@@ -617,7 +621,7 @@ final class Finale {
 		s.play();
 		pose(c, 1, 30);
 		at(c, 34, () -> Cutscenes.sound(l, o, "whoosh", 4, 1.1, 120));
-		at(c, 40, () -> Setpiece.trench(c, o.add(f.scale(24)), f, dz - 28, 3.4, 20, D * 0.5f));
+		at(c, 40, () -> trench(c, o.add(f.scale(24)), f, dz - 28, 3.4, 20, D * 0.5f));
 		at(c, 62, () -> Setpiece.stage(c, end, 34, D, Pal.PURPLE, After.VOID, 0xB040FF));
 	}
 
@@ -646,7 +650,7 @@ final class Finale {
 		s.scatter(20, 120, 0, 10, dz, 280, 50, 0.16, 0.2, -0.3, 0, 8, WH, 0.9);
 		s.play();
 		pose(c, 5, 70);
-		at(c, 36, () -> Setpiece.trench(c, o.add(f.scale(24)), f, dz - 28, 5, 24, D * 0.6f));
+		at(c, 36, () -> trench(c, o.add(f.scale(24)), f, dz - 28, 5, 24, D * 0.6f));
 		for (int k = 0; k < 3; k++) {
 			final int kk = k;
 			at(c, 38 + kk * 8, () -> Setpiece.stage(c, ground(c, o, f, dz + Math.cos(kk * 2.1) * 20, Math.sin(kk * 2.1) * 20), 16 + kk * 3, D * 0.5f, Pal.CYAN, After.ICE, 0xA8E4FF));
@@ -673,7 +677,7 @@ final class Finale {
 		s.play();
 		pose(c, 1, 40);
 		at(c, 20, () -> Cutscenes.sound(l, o, "whoosh", 5, 0.8, 140));
-		at(c, 24, () -> Setpiece.trench(c, o.add(f.scale(24)), f, dz - 28, 4.8, 40, D));
+		at(c, 24, () -> trench(c, o.add(f.scale(24)), f, dz - 28, 4.8, 40, D));
 		at(c, 64, () -> Setpiece.stage(c, end, 36, D, Pal.CYAN, After.THUNDER, 0x60E0FF));
 	}
 

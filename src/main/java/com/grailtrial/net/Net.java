@@ -14,6 +14,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * validates everything (grail check, cooldown, slot range), so a modified client cannot cheat.
  */
 public final class Net {
+	/** Scripted finishers play this many times slower than their authored tick values (server timers and client animation both use it). */
+	public static final float TIME = 2.6f;
+	public static int T(int ticks) { return Math.round(ticks * TIME); }
+
 	private Net() {}
 
 	/* ------------------------------- client -> server ------------------------------- */

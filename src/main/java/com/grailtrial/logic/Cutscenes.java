@@ -102,8 +102,9 @@ public final class Cutscenes {
 	}
 
 	static void sound(ServerLevel l, Vec3 at, String name, double vol, double pitch, int range) {
-		Disp.run(l, String.format(Locale.ROOT, "execute positioned %.2f %.2f %.2f run playsound grailtrial:cine.%s master @a[distance=..%d] %.2f %.2f %.2f %.2f %.2f",
-				at.x, at.y, at.z, name, range, at.x, at.y, at.z, vol, pitch, 0.0));
+		String id = name.contains(":") ? name : "grailtrial:cine." + name;
+		Disp.run(l, String.format(Locale.ROOT, "execute positioned %.2f %.2f %.2f run playsound %s master @a[distance=..%d] %.2f %.2f %.2f %.2f %.2f",
+				at.x, at.y, at.z, id, range, at.x, at.y, at.z, vol, pitch, 0.0));
 	}
 
 	private static String hex(int rgb) {
@@ -126,7 +127,7 @@ public final class Cutscenes {
 		if (!canPlay(p)) return false;
 		Info in = info(s);
 		Finishers.Def def = Finishers.get(s.id());
-		final int HIT_AFTER = def != null ? def.hit() : 30;
+		final int HIT_AFTER = def != null ? (Finishers.scripted(s.id()) ? com.grailtrial.net.Net.T(def.hit()) : def.hit()) : 30;
 		Pal pal = Pal.of(a.color());
 		Vec3 o = p.position();
 		Vec3 eye = p.getEyePosition();
@@ -156,11 +157,11 @@ public final class Cutscenes {
 			Vec3 imp = Fx.ground(new Fx.Ctx(p, l, l.getServer()), o.add(fl.scale(D)));
 			shots.add(Cine.line(22, rel(o, fl, rt, 11, 1.5, 2.4), rel(o, fl, rt, 7.5, 0.5, 2.0), chest.add(0, 0.6, 0), chest.add(0, 0.9, 0)));
 			shots.add(Cine.line(12, rel(o, fl, rt, 2.6, 0.2, 1.75), rel(o, fl, rt, 2.0, 0, 1.8), head, head.add(0, 0.1, 0)));
-			shots.add(Cine.line(26, rel(o, fl, rt, -5, 0.8, 0.9), rel(o, fl, rt, -7.5, 0.4, 1.6), o.add(0, 24, 0), o.add(fl.scale(4)).add(0, 30, 0)));
-			shots.add(Cine.line(20, rel(o, fl, rt, -4.2, 1.1, 2.5), rel(o, fl, rt, -6.5, 1.6, 3.2), o.add(fl.scale(D * 0.22)).add(0, 6, 0), o.add(fl.scale(D * 0.6)).add(0, 8, 0)));
-			shots.add(Cine.line(16, rel(o, fl, rt, 13, -2, 1.1), rel(o, fl, rt, 10, 1.5, 1.4), chest.add(0, 1.5, 0), chest.add(0, 3, 0)));
-			shots.add(Cine.line(30, rel(o, fl, rt, D * 0.33, D * 0.39, 14), rel(o, fl, rt, D * 0.6, D * 0.44, 18), o.add(fl.scale(D * 0.5)).add(0, 6, 0), o.add(fl.scale(D * 0.78)).add(0, 6, 0)));
-			shots.add(Cine.line(40, imp.add(rt.scale(D * 0.67)).add(fl.scale(-D * 0.39)).add(0, 60 * k, 0), imp.add(rt.scale(D * 0.78)).add(fl.scale(-D * 0.25)).add(0, 75 * k, 0), imp.add(0, 8, 0), imp.add(0, 14, 0)));
+			shots.add(Cine.line(com.grailtrial.net.Net.T(26), rel(o, fl, rt, -5, 0.8, 0.9), rel(o, fl, rt, -7.5, 0.4, 1.6), o.add(0, 24, 0), o.add(fl.scale(4)).add(0, 30, 0)));
+			shots.add(Cine.line(com.grailtrial.net.Net.T(20), rel(o, fl, rt, -4.2, 1.1, 2.5), rel(o, fl, rt, -6.5, 1.6, 3.2), o.add(fl.scale(D * 0.22)).add(0, 6, 0), o.add(fl.scale(D * 0.6)).add(0, 8, 0)));
+			shots.add(Cine.line(com.grailtrial.net.Net.T(16), rel(o, fl, rt, 13, -2, 1.1), rel(o, fl, rt, 10, 1.5, 1.4), chest.add(0, 1.5, 0), chest.add(0, 3, 0)));
+			shots.add(Cine.line(com.grailtrial.net.Net.T(30), rel(o, fl, rt, D * 0.33, D * 0.39, 14), rel(o, fl, rt, D * 0.6, D * 0.44, 18), o.add(fl.scale(D * 0.5)).add(0, 6, 0), o.add(fl.scale(D * 0.78)).add(0, 6, 0)));
+			shots.add(Cine.line(com.grailtrial.net.Net.T(40), imp.add(rt.scale(D * 0.67)).add(fl.scale(-D * 0.39)).add(0, 60 * k, 0), imp.add(rt.scale(D * 0.78)).add(fl.scale(-D * 0.25)).add(0, 75 * k, 0), imp.add(0, 8, 0), imp.add(0, 14, 0)));
 		} else switch (in.rig) {
 			case HERO -> {
 				shots.add(Cine.line(HIT_AFTER + 4, rel(o, fl, rt, -4.5, 2.0, 3.0), rel(o, fl, rt, -9, 1.0, 6.0), chest.add(fl.scale(2)), mid));
@@ -202,6 +203,8 @@ public final class Cutscenes {
 			sound(l, impact, "debris", 4.0, 0.9, 100);
 		});
 		Sched.at(l.getServer(), PRE + HIT_AFTER + 14, () -> sound(l, impact, "thunder", 4.0, 0.8, 120));
+
+		if (Finishers.scripted(s.id())) rumble(l, p, o, impact, PRE, total);
 
 		// --- screen ---
 		title(l, p, a.name(), in.line1, a.color());
@@ -246,6 +249,22 @@ public final class Cutscenes {
 			}
 		});
 		return true;
+	}
+
+	/** Sustained world-ending soundscape: low rumble, rolling thunder, distant detonations and dragon-scale roars over the whole finisher. */
+	private static void rumble(ServerLevel l, ServerPlayer p, Vec3 o, Vec3 impact, int pre, int total) {
+		java.util.Random r = new java.util.Random();
+		String[] low = {"minecraft:entity.generic.explode", "minecraft:entity.lightning_bolt.thunder", "minecraft:entity.ender_dragon.growl", "minecraft:entity.warden.sonic_boom", "minecraft:entity.wither.break_block", "minecraft:entity.generic.explode"};
+		for (int t = pre + 10; t < total + 20; t += 14) {
+			final int tt = t;
+			Sched.at(l.getServer(), t, () -> {
+				if (p.isRemoved()) return;
+				Vec3 at = tt % 3 == 0 ? o : impact.add((r.nextDouble() - 0.5) * 70, 0, (r.nextDouble() - 0.5) * 70);
+				sound(l, at, low[r.nextInt(low.length)], 4.0, 0.5 + r.nextDouble() * 0.3, 200);
+				if (tt % 28 < 14) sound(l, o, "debris", 2.5, 0.5, 120);
+				Show.shake(l, o, 220, 0.5 + 0.9 * Math.min(1.0, (tt - pre) / (double) Math.max(1, total - pre)), 18);
+			});
+		}
 	}
 
 	private static int poseFor(Servant s, Info in) {
