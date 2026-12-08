@@ -93,6 +93,20 @@ public final class Net {
 		}
 	}
 
+	/** A scripted, client-rendered effect: a list of timed primitives (see fx.Script / client GlowFx). */
+	public record ScriptS2C(int x8, int y8, int z8, int yawDeg, int ticks, List<Float> data) implements CustomPacketPayload {
+		public static final Type<ScriptS2C> TYPE = new Type<>(GrailTrial.id("script"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ScriptS2C> CODEC =
+				StreamCodec.composite(ByteBufCodecs.VAR_INT, ScriptS2C::x8, ByteBufCodecs.VAR_INT, ScriptS2C::y8,
+						ByteBufCodecs.VAR_INT, ScriptS2C::z8, ByteBufCodecs.VAR_INT, ScriptS2C::yawDeg,
+						ByteBufCodecs.VAR_INT, ScriptS2C::ticks, ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list(6000)), ScriptS2C::data,
+						ScriptS2C::new);
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public record PoseS2C(String playerUuid, int pose, int ticks) implements CustomPacketPayload {
 		public static final Type<PoseS2C> TYPE = new Type<>(GrailTrial.id("pose"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, PoseS2C> CODEC =
@@ -167,6 +181,7 @@ public final class Net {
 		PayloadTypeRegistry.clientboundPlay().register(CutsceneS2C.TYPE, CutsceneS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PoseS2C.TYPE, PoseS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(GlowS2C.TYPE, GlowS2C.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ScriptS2C.TYPE, ScriptS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownS2C.TYPE, CooldownS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CastFxS2C.TYPE, CastFxS2C.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(FxS2C.TYPE, FxS2C.CODEC);

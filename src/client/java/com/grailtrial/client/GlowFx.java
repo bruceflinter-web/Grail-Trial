@@ -35,9 +35,11 @@ public final class GlowFx {
 
 	public static void reset() {
 		ACTIVE.clear();
+		ScriptFx.reset();
 	}
 
 	private static void draw(net.minecraft.client.renderer.SubmitNodeCollector sub, PoseStack ps) {
+		ScriptFx.draw(sub, ps, camPos);
 		if (ACTIVE.isEmpty()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
@@ -164,7 +166,7 @@ public final class GlowFx {
 	}
 
 	/** Tube along an arbitrary direction (dx,dy,dz unit); alpha fades to alpha*tailFade at the far end. */
-	private static void bar(PoseStack.Pose p, VertexConsumer vc, float ox, float oy, float oz, float dx, float dy, float dz,
+	static void bar(PoseStack.Pose p, VertexConsumer vc, float ox, float oy, float oz, float dx, float dy, float dz,
 	                        float len, float rad, float r, float g, float b, float alpha, float tailFade, int sides) {
 		if (len <= 0.01f || rad <= 0.001f) return;
 		float ux, uy, uz;
@@ -184,14 +186,14 @@ public final class GlowFx {
 		}
 	}
 
-	private static float smooth(float x) {
+	static float smooth(float x) {
 		x = Math.max(0f, Math.min(1f, x));
 		return x * x * (3f - 2f * x);
 	}
 
-	private static final int SEG = 20;
+	static final int SEG = 20;
 
-	private static void quad(PoseStack.Pose p, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
+	static void quad(PoseStack.Pose p, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d,
 	                         float r, float g, float bl, float a0, float a1) {
 		v(p, vc, a, r, g, bl, a0);
 		v(p, vc, b, r, g, bl, a0);
@@ -199,12 +201,12 @@ public final class GlowFx {
 		v(p, vc, d, r, g, bl, a1);
 	}
 
-	private static void v(PoseStack.Pose p, VertexConsumer vc, float[] q, float r, float g, float b, float a) {
+	static void v(PoseStack.Pose p, VertexConsumer vc, float[] q, float r, float g, float b, float a) {
 		vc.addVertex(p, q[0], q[1], q[2]).setColor(r, g, b, a);
 	}
 
 	/** Open vertical tube, alpha fading from alpha at the bottom to alpha*topFade at the top. */
-	private static void tube(PoseStack.Pose p, VertexConsumer vc, float cx, float y0, float cz, float y1, float rad,
+	static void tube(PoseStack.Pose p, VertexConsumer vc, float cx, float y0, float cz, float y1, float rad,
 	                         float r, float g, float b, float alpha, float topFade) {
 		if (rad <= 0.01f || y1 <= y0) return;
 		for (int i = 0; i < SEG; i++) {
@@ -219,7 +221,7 @@ public final class GlowFx {
 		}
 	}
 
-	private static void disc(PoseStack.Pose p, VertexConsumer vc, float y, float cx, float rad, float r, float g, float b, float alpha) {
+	static void disc(PoseStack.Pose p, VertexConsumer vc, float y, float cx, float rad, float r, float g, float b, float alpha) {
 		if (rad <= 0.1f) return;
 		for (int i = 0; i < SEG; i++) {
 			double a = i * Math.PI * 2 / SEG, a2 = (i + 1) * Math.PI * 2 / SEG;
@@ -233,7 +235,7 @@ public final class GlowFx {
 	}
 
 	/** Flat annulus at height y. */
-	private static void ring(PoseStack.Pose p, VertexConsumer vc, float y, float rad, float width, float r, float g, float b, float alpha) {
+	static void ring(PoseStack.Pose p, VertexConsumer vc, float y, float rad, float width, float r, float g, float b, float alpha) {
 		for (int i = 0; i < SEG * 2; i++) {
 			double a = i * Math.PI / SEG, a2 = (i + 1) * Math.PI / SEG;
 			float ci = (float) Math.cos(a), si = (float) Math.sin(a), cj = (float) Math.cos(a2), sj = (float) Math.sin(a2);
@@ -258,7 +260,7 @@ public final class GlowFx {
 	}
 
 	/** Hemisphere shell. */
-	private static void dome(PoseStack.Pose p, VertexConsumer vc, float rad, float r, float g, float b, float alpha) {
+	static void dome(PoseStack.Pose p, VertexConsumer vc, float rad, float r, float g, float b, float alpha) {
 		int rings = 8;
 		for (int j = 0; j < rings; j++) {
 			double e0 = j * Math.PI / 2 / rings, e1 = (j + 1) * Math.PI / 2 / rings;

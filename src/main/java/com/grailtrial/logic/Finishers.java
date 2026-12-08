@@ -29,6 +29,26 @@ public final class Finishers {
 		DEFS.put(id, new Def(hit, r));
 	}
 
+	/** Forms whose finisher is a full script with the shared long-range camera. */
+	private static final java.util.Set<String> SCRIPTED = new java.util.HashSet<>(java.util.List.of(
+			"artoria", "artoria_alter", "artoria_lancer", "artoria_lily", "mordred", "nero", "nero_bride", "nero_caster"));
+
+	public static boolean scripted(String id) {
+		return SCRIPTED.contains(id);
+	}
+
+	/** How far down the line of fire the final impact lands, given the distance to the aimed point. */
+	public static double reach(String id, double dist) {
+		return switch (id) {
+			case "artoria_alter" -> Setpiece.MORGAN_DIST;
+			case "artoria", "mordred" -> Math.max(60, dist * 1.6);
+			case "artoria_lancer" -> Math.max(50, dist * 1.5);
+			case "nero_bride" -> Math.max(50, dist * 1.4);
+			case "artoria_lily", "nero_caster" -> Math.max(36, dist);
+			default -> Math.max(30, dist);
+		};
+	}
+
 	public static Def get(String id) {
 		return DEFS.get(id);
 	}
@@ -38,15 +58,15 @@ public final class Finishers {
 
 	static {
 		// ----- Artoria line
-		d("artoria", 58, (c, at, f, o) -> Setpiece.giantBlade(c, at, f, "minecraft:golden_sword", 34, D, Pal.GOLD, 56, 36));
+		d("artoria", 58, Finale::artoria);
 		d("artoria_alter", 64, (c, at, f, o) -> Setpiece.morganAlter(c, o, f, D));
-		d("artoria_lancer", 16, (c, at, f, o) -> Setpiece.lance(c, o, at, "minecraft:trident", 17, 14, D, Pal.WHITE, 26));
-		d("artoria_lily", 40, (c, at, f, o) -> Setpiece.fall(c, at, 17, 34, 34, true, GOLD_ARMS, 6, 3.6, 30, D * 0.5f, Pal.GOLD));
-		d("mordred", 14, (c, at, f, o) -> Setpiece.cuts(c, at, f, new double[]{-32, 32, 0}, 7, 50, D, Pal.RED, false));
+		d("artoria_lancer", 54, Finale::lancer);
+		d("artoria_lily", 76, Finale::lily);
+		d("mordred", 62, Finale::mordred);
 		// ----- Nero line
-		d("nero", 22, (c, at, f, o) -> Setpiece.pillar(c, at, 9, 62, "gold_block", "orange_concrete", 80, D, Pal.GOLD));
-		d("nero_bride", 30, (c, at, f, o) -> Setpiece.tornado(c, o.add(f.scale(6)), f, 40, 26, 46, "pink_concrete", "cherry_leaves", Pal.PINK, D));
-		d("nero_caster", 32, (c, at, f, o) -> Setpiece.meteor(c, at, "magma_block", "shroomlight", 10, 32, 22, D, Pal.ORANGE));
+		d("nero", 48, Finale::nero);
+		d("nero_bride", 60, Finale::bride);
+		d("nero_caster", 64, Finale::meteor);
 		// ----- others
 		d("musashi", 26, (c, at, f, o) -> Setpiece.cuts(c, at, f, new double[]{-30, 30, 90, 0}, 6, 48, D, Pal.WHITE, true));
 		d("gilgamesh", 46, (c, at, f, o) -> {

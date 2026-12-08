@@ -90,7 +90,6 @@ public final class Setpiece {
 			snd(l, at, "debris", 4.0, 0.9);
 		});
 		dmg(c, at, rad * 1.2, dmg, 0.6);
-		if (rad >= 18) incinerate(c, at, rad);
 		if (!Terrain.enabled()) return;
 		int deb = (int) (Config.get().finisherDebris * debrisShare);
 		Terrain.carve(l, c.p().getUUID(), Terrain.sphere(at.add(0, -rad * 0.28, 0), rad), at, 0.22, 1.15, deb);
@@ -574,51 +573,94 @@ public final class Setpiece {
 	}
 
 
-	/** Everything the blast touched burns: ground turns to magma/ash, fire takes hold, living things catch fire, embers rise. */
+	public enum After { FIRE, ICE, HOLY, VOID, THUNDER, FLORA, STONE }
+
 	public static void incinerate(Ctx c, Vec3 at, double rad) {
+		aftermath(c, at, rad, After.FIRE);
+	}
+
+	/** What a finished blast leaves behind: ground repainted to suit the element, lingering particles, status on the living. */
+	public static void aftermath(Ctx c, Vec3 at, double rad, After kind) {
 		ServerLevel l = c.level();
-		java.util.List<BlockState> pal = java.util.List.of(
-				net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState(),
-				net.minecraft.world.level.block.Blocks.BLACKSTONE.defaultBlockState(),
-				net.minecraft.world.level.block.Blocks.BASALT.defaultBlockState(),
-				net.minecraft.world.level.block.Blocks.COAL_BLOCK.defaultBlockState(),
-				net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState(),
-				net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN.defaultBlockState());
+		var B = net.minecraft.world.level.block.Blocks.class;
+		java.util.List<BlockState> pal = switch (kind) {
+			case FIRE -> bl("magma_block", "blackstone", "basalt", "coal_block", "netherrack", "crying_obsidian");
+			case ICE -> bl("packed_ice", "blue_ice", "snow_block", "powder_snow", "white_concrete", "light_blue_concrete");
+			case HOLY -> bl("quartz_block", "glowstone", "white_concrete", "sea_lantern", "gold_block", "smooth_quartz");
+			case VOID -> bl("obsidian", "crying_obsidian", "black_concrete", "purple_concrete", "amethyst_block", "deepslate");
+			case THUNDER -> bl("copper_block", "waxed_oxidized_copper", "lightning_rod", "yellow_concrete", "blackstone", "gilded_blackstone");
+			case FLORA -> bl("moss_block", "pink_terracotta", "pink_concrete_powder", "cherry_leaves", "mud", "azalea_leaves");
+			case STONE -> bl("deepslate", "cobbled_deepslate", "tuff", "blackstone", "basalt", "gravel");
+		};
+		net.minecraft.core.particles.ParticleOptions fx1 = switch (kind) {
+			case FIRE -> net.minecraft.core.particles.ParticleTypes.FLAME;
+			case ICE -> net.minecraft.core.particles.ParticleTypes.SNOWFLAKE;
+			case HOLY -> net.minecraft.core.particles.ParticleTypes.END_ROD;
+			case VOID -> net.minecraft.core.particles.ParticleTypes.PORTAL;
+			case THUNDER -> net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK;
+			case FLORA -> net.minecraft.core.particles.ParticleTypes.CHERRY_LEAVES;
+			case STONE -> net.minecraft.core.particles.ParticleTypes.CLOUD;
+		};
+		net.minecraft.core.particles.ParticleOptions fx2 = switch (kind) {
+			case FIRE -> net.minecraft.core.particles.ParticleTypes.LAVA;
+			case ICE -> net.minecraft.core.particles.ParticleTypes.CLOUD;
+			case HOLY -> net.minecraft.core.particles.ParticleTypes.GLOW;
+			case VOID -> net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL;
+			case THUNDER -> net.minecraft.core.particles.ParticleTypes.FIREWORK;
+			case FLORA -> net.minecraft.core.particles.ParticleTypes.CHERRY_LEAVES;
+			case STONE -> net.minecraft.core.particles.ParticleTypes.POOF;
+		};
 		Sched.at(sv(l), 14, () -> {
 			Terrain.paint(l, c.p().getUUID(), Terrain.sphere(at.add(0, -rad * 0.28, 0), rad * 1.25), pal, 0.85);
 			Terrain.paint(l, c.p().getUUID(), Terrain.sphere(at.add(0, -rad * 0.2, 0), rad * 1.7), pal, 0.45);
 		});
-		// fire on exposed ground around the crater
-		Sched.at(sv(l), 20, () -> {
-			for (int i = 0; i < Math.min(220, (int) (rad * 7)); i++) {
-				double a = R.nextDouble() * Math.PI * 2, d = rad * (0.4 + R.nextDouble() * 1.5);
-				Vec3 g = surf(l, at.add(Math.cos(a) * d, 0, Math.sin(a) * d));
-				BlockPos bp = BlockPos.containing(g.x, g.y, g.z);
-				if (l.getBlockState(bp).isAir() && !l.getBlockState(bp.below()).isAir()) l.setBlock(bp, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState(), 2);
-			}
-		});
-		// everything alive in range catches fire
+		if (kind == After.FIRE) {
+			Sched.at(sv(l), 20, () -> {
+				for (int i = 0; i < Math.min(220, (int) (rad * 7)); i++) {
+					double a = R.nextDouble() * Math.PI * 2, d = rad * (0.4 + R.nextDouble() * 1.5);
+					Vec3 g = surf(l, at.add(Math.cos(a) * d, 0, Math.sin(a) * d));
+					BlockPos bp = BlockPos.containing(g.x, g.y, g.z);
+					if (l.getBlockState(bp).isAir() && !l.getBlockState(bp.below()).isAir()) l.setBlock(bp, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState(), 2);
+				}
+			});
+		}
 		Sched.at(sv(l), 2, () -> {
 			var box = new net.minecraft.world.phys.AABB(at, at).inflate(rad * 2.0, rad * 2.0, rad * 2.0);
 			for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, box)) {
 				if (e == c.p()) continue;
-				e.setRemainingFireTicks(240);
+				if (kind == After.FIRE) e.setRemainingFireTicks(240);
+				else if (kind == After.ICE) e.setTicksFrozen(e.getTicksRequiredToFreeze() + 300);
 			}
 		});
-		// embers, flames and ash rising for a few seconds
 		for (int k = 0; k < 14; k++) {
 			final int kk = k;
 			Sched.at(sv(l), 4 + k * 5, () -> {
 				for (int j = 0; j < 4; j++) {
 					double a = R.nextDouble() * Math.PI * 2, d = rad * R.nextDouble() * 1.4;
 					Vec3 pt = at.add(Math.cos(a) * d, 0.5 + R.nextDouble() * rad * 0.4, Math.sin(a) * d);
-					Compat.particle(l, net.minecraft.core.particles.ParticleTypes.FLAME, pt, 12, 2.0, 0.08);
-					Compat.particle(l, net.minecraft.core.particles.ParticleTypes.LAVA, pt, 5, 1.5, 0.0);
-					Compat.particle(l, net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, pt.add(0, 1.5, 0), 6, 2.0, 0.05);
+					Compat.particle(l, fx1, pt, 12, 2.0, 0.08);
+					Compat.particle(l, fx2, pt, 5, 1.5, 0.0);
 				}
-				if (kk % 3 == 0) dmg(c, at, rad * 1.3, 3f, 0.2);
+				if (kk % 3 == 0 && (kind == After.FIRE || kind == After.THUNDER)) dmg(c, at, rad * 1.3, 3f, 0.2);
 			});
 		}
+	}
+
+	private static java.util.List<BlockState> bl(String... ids) {
+		java.util.List<BlockState> out = new java.util.ArrayList<>();
+		for (String id : ids) {
+			var b = BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id));
+			if (b != null) out.add(b.defaultBlockState());
+		}
+		if (out.isEmpty()) out.add(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		return out;
+	}
+
+	/** A finished explosion stage: big blast, element aftermath and a screen slam. */
+	public static void stage(Ctx c, Vec3 at, double rad, float dmg, Pal pal, After kind, int rgb) {
+		blast(c, at, rad, dmg, pal, rad >= 30 ? 1.0 : 0.6);
+		aftermath(c, at, rad, kind);
+		Show.slam(c.level(), at, 220, rgb);
 	}
 
 	public static final double MORGAN_DIST = 180;
@@ -665,6 +707,7 @@ public final class Setpiece {
 			Sched.at(sv(l), STAGE_T[i], () -> {
 				Vec3 p = surf(l, o.add(f.scale(STAGE[ii])));
 				blast(c, p, STAGE_R[ii], dmg, ii % 2 == 0 ? Pal.RED : Pal.PURPLE, ii == 3 ? 1.0 : 0.6);
+				aftermath(c, p, STAGE_R[ii], After.FIRE);
 				Show.glow(l, Show.GLOW_MORGAN + 1, p, f, 80, (int) (STAGE_R[ii] * 2.2));
 				Show.slam(l, p, 200, ii % 2 == 0 ? 0xFF1040 : 0xB020FF);
 				snd(l, p, ii == 3 ? "thunder" : "boom_huge", 6.0, 0.7 + ii * 0.05);

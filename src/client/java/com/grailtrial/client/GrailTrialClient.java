@@ -35,6 +35,7 @@ public class GrailTrialClient implements ClientModInitializer {
 				(payload, context) -> PoseAnim.play(payload.playerUuid(), payload.pose(), payload.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(Net.GlowS2C.TYPE,
 				(payload, context) -> GlowFx.start(payload));
+		ClientPlayNetworking.registerGlobalReceiver(Net.ScriptS2C.TYPE, (payload, context) -> ScriptFx.start(payload));
 		GlowFx.register();
 		ClientPlayNetworking.registerGlobalReceiver(Net.FxS2C.TYPE,
 				(payload, context) -> ClientFx.receive(payload));

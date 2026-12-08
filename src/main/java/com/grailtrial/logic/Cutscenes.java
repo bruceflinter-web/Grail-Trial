@@ -148,18 +148,19 @@ public final class Cutscenes {
 		double front = Math.atan2(fl.z, fl.x);
 		shots.add(Cine.orbit(PRE - 16, o, 4.2, 6.0, front + 0.3, front + 2.5, 1.3, 3.4, chest, chest.add(0, 0.6, 0)));
 		Vec3 mid = o.add(impact.subtract(o).scale(0.5)).add(0, 1.5, 0);
-		if (s.id().equals("artoria_alter")) {
-			// recreation of the reference clip: wide front, face, low-behind, over-shoulder, front-low, side beam, distant blast
+		if (Finishers.scripted(s.id())) {
+			// shared long-range sequence after the reference clip: wide front, face, low-behind, over-shoulder, front-low, side view, distant blast
 			shots.clear();
-			Vec3 imp = Fx.ground(new Fx.Ctx(p, l, l.getServer()), o.add(fl.scale(Setpiece.MORGAN_DIST)));
-			Vec3 up = new Vec3(0, 1, 0);
+			double D = Finishers.reach(s.id(), Math.max(24, impact.subtract(o).dot(fl)));
+			double k = Math.max(0.5, Math.min(1.0, D / 180.0));
+			Vec3 imp = Fx.ground(new Fx.Ctx(p, l, l.getServer()), o.add(fl.scale(D)));
 			shots.add(Cine.line(22, rel(o, fl, rt, 11, 1.5, 2.4), rel(o, fl, rt, 7.5, 0.5, 2.0), chest.add(0, 0.6, 0), chest.add(0, 0.9, 0)));
 			shots.add(Cine.line(12, rel(o, fl, rt, 2.6, 0.2, 1.75), rel(o, fl, rt, 2.0, 0, 1.8), head, head.add(0, 0.1, 0)));
 			shots.add(Cine.line(26, rel(o, fl, rt, -5, 0.8, 0.9), rel(o, fl, rt, -7.5, 0.4, 1.6), o.add(0, 24, 0), o.add(fl.scale(4)).add(0, 30, 0)));
-			shots.add(Cine.line(20, rel(o, fl, rt, -4.2, 1.1, 2.5), rel(o, fl, rt, -6.5, 1.6, 3.2), o.add(fl.scale(40)).add(0, 6, 0), o.add(fl.scale(110)).add(0, 8, 0)));
+			shots.add(Cine.line(20, rel(o, fl, rt, -4.2, 1.1, 2.5), rel(o, fl, rt, -6.5, 1.6, 3.2), o.add(fl.scale(D * 0.22)).add(0, 6, 0), o.add(fl.scale(D * 0.6)).add(0, 8, 0)));
 			shots.add(Cine.line(16, rel(o, fl, rt, 13, -2, 1.1), rel(o, fl, rt, 10, 1.5, 1.4), chest.add(0, 1.5, 0), chest.add(0, 3, 0)));
-			shots.add(Cine.line(30, rel(o, fl, rt, 60, 70, 14), rel(o, fl, rt, 110, 80, 18), o.add(fl.scale(90)).add(0, 6, 0), o.add(fl.scale(140)).add(0, 6, 0)));
-			shots.add(Cine.line(40, imp.add(rt.scale(120)).add(fl.scale(-70)).add(0, 60, 0), imp.add(rt.scale(140)).add(fl.scale(-45)).add(0, 75, 0), imp.add(0, 8, 0), imp.add(0, 14, 0)));
+			shots.add(Cine.line(30, rel(o, fl, rt, D * 0.33, D * 0.39, 14), rel(o, fl, rt, D * 0.6, D * 0.44, 18), o.add(fl.scale(D * 0.5)).add(0, 6, 0), o.add(fl.scale(D * 0.78)).add(0, 6, 0)));
+			shots.add(Cine.line(40, imp.add(rt.scale(D * 0.67)).add(fl.scale(-D * 0.39)).add(0, 60 * k, 0), imp.add(rt.scale(D * 0.78)).add(fl.scale(-D * 0.25)).add(0, 75 * k, 0), imp.add(0, 8, 0), imp.add(0, 14, 0)));
 		} else switch (in.rig) {
 			case HERO -> {
 				shots.add(Cine.line(HIT_AFTER + 4, rel(o, fl, rt, -4.5, 2.0, 3.0), rel(o, fl, rt, -9, 1.0, 6.0), chest.add(fl.scale(2)), mid));
