@@ -141,7 +141,7 @@ final class Finale {
 		int RED = 0xFF1830, BLK = 0x3A0010, WH = 0xFFE0E0;
 		Script s = new Script(l, o, f);
 		s.sword(0, 40, 0.4, 1.2, 0.5, 0.3, -0.5, 0.8, 2.0, RED).to(0.4, 2.4, 0.4).dirTo(0.1, 1, 0.1).grow(2, 6);
-		for (int i = 0; i < 9; i++) s.bolt(2, 30, 0, 12 + i, 0, 0, -1, 0, 3, 3, 0, 0, 0, 0).s0(14 + i * 2).s1(2).at(R.nextDouble() * 4 - 2, 40, R.nextDouble() * 4 - 2).seed(i * 17).rgb(i % 2 == 0 ? RED : WH).alpha(0.9).grow(1, 4);
+		for (int i = 0; i < 9; i++) s.bolt(2 + i, 22 + i, R.nextDouble() * 6 - 3, 40, R.nextDouble() * 6 - 3, 0, -1, 0, 40, 3, i % 2 == 0 ? RED : WH, 0.9).seed(i * 17).grow(1, 4);
 		s.helix(0, 34, 0, 0.1, 0, 0, 1, 0, 6, 1.4, 3, 4, RED, 0.9).s0(1, 24);
 		// three slashes: vertical, diagonal left, diagonal right, each bigger than the last
 		s.arc(30, 52, 0, 3, 3, 1, 0, 0, 8, 3.5, -70, 70, RED, 0.95).s0(8, 60).s1(3, 11).at(0, 3, 3).to(0, 6, dz * 0.5).grow(3, 12);
@@ -149,7 +149,7 @@ final class Finale {
 		s.arc(38, 60, 0, 3, 3, -0.7, 0.7, 0, 8, 3.5, -70, 70, RED, 0.95).s0(8, 72).s1(3, 12).at(0, 3, 3).to(0, 6, dz * 0.6).grow(3, 12);
 		s.tube(40, 76, 0, 1.6, 2, 0, 0, 1, 20, 3, BLK, 0.7).s0(20, dz + 60).s1(3, 9).grow(3, 14);
 		s.tube(40, 76, 0, 1.6, 2, 0, 0, 1, 20, 1.6, RED, 0.9).s0(20, dz + 60).s1(1.6, 5).grow(3, 14);
-		for (int k = 0; k < 8; k++) s.bolt(44 + k * 3, 60 + k * 3, 0, 1.6, 4 + k * dz / 9, 0, 1, 0.1, 22, 4, 0, 0, 0, 0).s0(26).s1(5).seed(k * 7).rgb(WH).alpha(0.9);
+		for (int k = 0; k < 8; k++) s.bolt(44 + k * 3, 60 + k * 3, 0, 1.6, 4 + k * dz / 9, 0, 1, 0.1, 26, 5, WH, 0.9).seed(k * 7);
 		s.sphere(60, 96, 0, 6, dz, 4, 34, RED, 0.7).grow(8, 20);
 		s.cracks(58, 100, 0, 0.1, dz, 22, 70, 0.8, RED, 0.9);
 		s.ring(60, 96, 0, 1, dz, 5, 80, 1.3, WH, 0.8);

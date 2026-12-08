@@ -94,7 +94,7 @@ public final class Net {
 	}
 
 	/** A scripted, client-rendered effect: a list of timed primitives (see fx.Script / client GlowFx). */
-	public record ScriptS2C(int x8, int y8, int z8, int yawDeg, int ticks, List<Float> data) implements CustomPacketPayload {
+	public record ScriptS2C(int x8, int y8, int z8, int yawDeg, int ticks, java.util.List<Float> data) implements CustomPacketPayload {
 		public static final Type<ScriptS2C> TYPE = new Type<>(GrailTrial.id("script"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, ScriptS2C> CODEC =
 				StreamCodec.composite(ByteBufCodecs.VAR_INT, ScriptS2C::x8, ByteBufCodecs.VAR_INT, ScriptS2C::y8,
