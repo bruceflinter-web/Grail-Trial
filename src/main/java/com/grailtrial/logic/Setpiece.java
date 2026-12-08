@@ -657,7 +657,13 @@ public final class Setpiece {
 	}
 
 	/** A finished explosion stage: big blast, element aftermath and a screen slam. */
-	public static void stage(Ctx c, Vec3 at, double rad, float dmg, Pal pal, After kind, int rgb) {
+	public static void stage(Ctx c, Vec3 at0, double rad, float dmg, Pal pal, After kind, int rgb) {
+		// keep every crater and repaint well clear of the caster so the ground they stand on survives
+		Vec3 cp = c.p().position();
+		Vec3 flat = new Vec3(at0.x - cp.x, 0, at0.z - cp.z);
+		double need = rad * 2.0 + 16;
+		Vec3 at = at0;
+		if (flat.length() < need) at = Fx.ground(c, new Vec3(cp.x, at0.y, cp.z).add((flat.length() < 1 ? Fx.flat(c.p().getLookAngle()) : flat.normalize()).scale(need)));
 		blast(c, at, rad, dmg, pal, rad >= 30 ? 1.0 : 0.6);
 		aftermath(c, at, rad, kind);
 		Show.slam(c.level(), at, 220, rgb);

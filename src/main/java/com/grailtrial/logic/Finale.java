@@ -65,7 +65,7 @@ final class Finale {
 		at(c, 26, () -> {
 			Cutscenes.sound(l, o, "boom_huge", 5, 0.8, 120);
 			Show.slam(l, o, 200, 0xFFD45A);
-			Setpiece.trench(c, o.add(f.scale(12)), f, dz - 14, 7.0, 36, D);
+			Setpiece.trench(c, o.add(f.scale(24)), f, dz - 28, 7.0, 36, D);
 		});
 		at(c, 44, () -> Setpiece.stage(c, end, 38, D, Pal.GOLD, After.HOLY, 0xFFD45A));
 		at(c, 56, () -> Setpiece.stage(c, ground(c, o, f, dz * 0.55, 8), 18, D * 0.6f, Pal.WHITE, After.HOLY, 0xFFFFFF));
@@ -101,7 +101,7 @@ final class Finale {
 			Show.glow(l, Show.GLOW_MORGAN + 1, end, f, 70, 80);
 			Cutscenes.sound(l, end, "thunder", 6, 0.8, 140);
 		});
-		at(c, 60, () -> Setpiece.trench(c, o.add(f.scale(16)), f, dz - 20, 5.0, 14, D * 0.6f));
+		at(c, 60, () -> Setpiece.trench(c, o.add(f.scale(26)), f, dz - 30, 5.0, 14, D * 0.6f));
 	}
 
 	/** Lily: a ring of golden swords hangs in the sky and falls in volleys, each stabbing the ground in a bloom of petals. */
@@ -158,7 +158,7 @@ final class Finale {
 		at(c, 30, () -> {
 			Cutscenes.sound(l, o, "boom_huge", 5, 1.0, 120);
 			Show.slam(l, o, 200, 0xFF1830);
-			Setpiece.trench(c, o.add(f.scale(12)), f, dz - 14, 7.0, 34, D);
+			Setpiece.trench(c, o.add(f.scale(24)), f, dz - 28, 7.0, 34, D);
 		});
 		for (int k = 0; k < 3; k++) {
 			final int kk = k;
