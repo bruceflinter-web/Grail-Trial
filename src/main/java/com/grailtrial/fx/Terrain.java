@@ -114,13 +114,14 @@ public final class Terrain {
 	public static int carve(ServerLevel level, UUID owner, Set<BlockPos> targets, Vec3 center, double flingFrac, double power, int debrisCap) {
 		if (!enabled() || targets.isEmpty()) return 0;
 		int cap = Math.max(100, Config.get().maxBlocksPerCast);
+		if (debrisCap >= 200) cap = Math.max(cap, 120000); // finisher-sized craters
 		List<BlockPos> list = new ArrayList<>(targets);
 		// closest to the centre first so the hole opens from the middle outwards
 		list.sort((p, q) -> Double.compare(dist2(p, center), dist2(q, center)));
 		if (list.size() > cap) list = new ArrayList<>(list.subList(0, cap));
 
 		final Batch batch = new Batch(level.dimension());
-		final int per = 700;
+		final int per = debrisCap >= 200 ? 2600 : 700;
 		final List<BlockPos> work = list;
 		final int[] debrisBudget = {Config.get().debris ? debrisCap : 0};
 		MinecraftServer server = level.getServer();

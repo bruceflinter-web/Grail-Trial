@@ -90,6 +90,7 @@ public final class Setpiece {
 			snd(l, at, "debris", 4.0, 0.9);
 		});
 		dmg(c, at, rad * 1.2, dmg, 0.6);
+		if (rad >= 18) incinerate(c, at, rad);
 		if (!Terrain.enabled()) return;
 		int deb = (int) (Config.get().finisherDebris * debrisShare);
 		Terrain.carve(l, c.p().getUUID(), Terrain.sphere(at.add(0, -rad * 0.28, 0), rad), at, 0.22, 1.15, deb);
@@ -572,11 +573,59 @@ public final class Setpiece {
 		});
 	}
 
+
+	/** Everything the blast touched burns: ground turns to magma/ash, fire takes hold, living things catch fire, embers rise. */
+	public static void incinerate(Ctx c, Vec3 at, double rad) {
+		ServerLevel l = c.level();
+		java.util.List<BlockState> pal = java.util.List.of(
+				net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState(),
+				net.minecraft.world.level.block.Blocks.BLACKSTONE.defaultBlockState(),
+				net.minecraft.world.level.block.Blocks.BASALT.defaultBlockState(),
+				net.minecraft.world.level.block.Blocks.COAL_BLOCK.defaultBlockState(),
+				net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState(),
+				net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN.defaultBlockState());
+		Sched.at(sv(l), 14, () -> {
+			Terrain.paint(l, c.p().getUUID(), Terrain.sphere(at.add(0, -rad * 0.28, 0), rad * 1.25), pal, 0.85);
+			Terrain.paint(l, c.p().getUUID(), Terrain.sphere(at.add(0, -rad * 0.2, 0), rad * 1.7), pal, 0.45);
+		});
+		// fire on exposed ground around the crater
+		Sched.at(sv(l), 20, () -> {
+			for (int i = 0; i < Math.min(220, (int) (rad * 7)); i++) {
+				double a = R.nextDouble() * Math.PI * 2, d = rad * (0.4 + R.nextDouble() * 1.5);
+				Vec3 g = surf(l, at.add(Math.cos(a) * d, 0, Math.sin(a) * d));
+				BlockPos bp = BlockPos.containing(g.x, g.y, g.z);
+				if (l.getBlockState(bp).isAir() && !l.getBlockState(bp.below()).isAir()) l.setBlock(bp, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState(), 2);
+			}
+		});
+		// everything alive in range catches fire
+		Sched.at(sv(l), 2, () -> {
+			var box = new net.minecraft.world.phys.AABB(at, at).inflate(rad * 2.0, rad * 2.0, rad * 2.0);
+			for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, box)) {
+				if (e == c.p()) continue;
+				e.setRemainingFireTicks(240);
+			}
+		});
+		// embers, flames and ash rising for a few seconds
+		for (int k = 0; k < 14; k++) {
+			final int kk = k;
+			Sched.at(sv(l), 4 + k * 5, () -> {
+				for (int j = 0; j < 4; j++) {
+					double a = R.nextDouble() * Math.PI * 2, d = rad * R.nextDouble() * 1.4;
+					Vec3 pt = at.add(Math.cos(a) * d, 0.5 + R.nextDouble() * rad * 0.4, Math.sin(a) * d);
+					Compat.particle(l, net.minecraft.core.particles.ParticleTypes.FLAME, pt, 12, 2.0, 0.08);
+					Compat.particle(l, net.minecraft.core.particles.ParticleTypes.LAVA, pt, 5, 1.5, 0.0);
+					Compat.particle(l, net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, pt.add(0, 1.5, 0), 6, 2.0, 0.05);
+				}
+				if (kk % 3 == 0) dmg(c, at, rad * 1.3, 3f, 0.2);
+			});
+		}
+	}
+
 	public static final double MORGAN_DIST = 180;
 
 	/** Distances of the four explosion stages along the beam. */
 	private static final double[] STAGE = {42, 88, 132, MORGAN_DIST};
-	private static final double[] STAGE_R = {13, 17, 22, 32};
+	private static final double[] STAGE_R = {20, 26, 34, 46};
 	private static final int[] STAGE_T = {34, 43, 52, 62};
 
 	/**
@@ -620,6 +669,20 @@ public final class Setpiece {
 				Show.slam(l, p, 200, ii % 2 == 0 ? 0xFF1040 : 0xB020FF);
 				snd(l, p, ii == 3 ? "thunder" : "boom_huge", 6.0, 0.7 + ii * 0.05);
 				if (ii == 3) {
+					// three-part finale: flash fireball -> shockwave dome -> mountain-high column of fire
+					Sched.at(sv(l), 0, () -> Show.glow(l, Show.GLOW_MORGAN + 1, p, f, 60, (int) (STAGE_R[3] * 1.1)));
+					Sched.at(sv(l), 8, () -> {
+						Show.glow(l, Show.GLOW_MORGAN + 1, p, f, 80, (int) (STAGE_R[3] * 3.4));
+						Show.slam(l, p, 220, 0xFF6020);
+						snd(l, p, "boom_huge", 6.0, 0.6);
+						Show.shake(l, p, 200, 2.2, 80);
+					});
+					Sched.at(sv(l), 18, () -> {
+						Show.glow(l, Show.GLOW_MORGAN + 2, p, f, 110, (int) STAGE_R[3]);
+						Show.slam(l, p, 220, 0xFFB030);
+						snd(l, p, "thunder", 6.0, 0.5);
+						Terrain.fling(l, p, STAGE_R[3] + 20, 200, 1.6);
+					});
 					Show.spikes(l, p, 30, 28, 12, "obsidian", 50);
 					for (int k = 0; k < 4; k++) {
 						final int kk = k;

@@ -51,6 +51,7 @@ public final class GlowFx {
 			ps.translate(in.pos().x - cam.x, in.pos().y - cam.y, in.pos().z - cam.z);
 			final float tt = t, yaw = in.yaw();
 			if (in.kind() == 1) sub.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> morgan(pose, vc, tt, yaw));
+			else if (in.kind() == 3) sub.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> firePillar(pose, vc, tt, in.yaw() * 57.29578f));
 			else if (in.kind() == 2) sub.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> blastDome(pose, vc, tt, in.yaw() * 57.29578f));
 			ps.popPose();
 		}
@@ -141,6 +142,25 @@ public final class GlowFx {
 			float u = smooth((t - k * 5f) / 24f);
 			if (u > 0f && u < 1f) ring(pose, vc, 1.2f + k, size * 0.4f + size * 2f * u, size * 0.04f + 0.6f, k == 1 ? 0.8f : 1f, 0.3f, k == 1 ? 1f : 0.6f, 0.8f * (1f - u) * fade);
 		}
+	}
+
+	/** Column of fire rising from the final blast with a spreading cloud cap. */
+	private static void firePillar(PoseStack.Pose pose, VertexConsumer vc, float t, float size) {
+		float fade = 1f - smooth((t - 60f) / 50f);
+		if (fade <= 0.01f) return;
+		float rise = smooth(t / 26f);
+		float H = size * 4.5f * rise;
+		float sway = 1f + 0.06f * (float) Math.sin(t * 0.7f);
+		tube(pose, vc, 0, 0, 0, H, size * 0.55f * sway, 0.9f, 0.05f, 0.6f, 0.4f * fade, 0.5f);
+		tube(pose, vc, 0, 0, 0, H, size * 0.38f * sway, 1f, 0.1f, 0.15f, 0.6f * fade, 0.6f);
+		tube(pose, vc, 0, 0, 0, H, size * 0.22f, 1f, 0.55f, 0.15f, 0.7f * fade, 0.75f);
+		tube(pose, vc, 0, 0, 0, H, size * 0.1f, 1f, 1f, 0.85f, 0.9f * fade, 0.95f);
+		float cap = smooth((t - 14f) / 24f);
+		for (int k = 0; k < 4; k++) {
+			float rr = size * (0.5f + 0.5f * k) * cap * 1.5f;
+			ring(pose, vc, H * (0.78f + 0.06f * k), rr, size * 0.16f, 1f, 0.2f + 0.2f * k, 0.3f, 0.6f * fade * cap);
+		}
+		disc(pose, vc, H * 0.9f, 0, size * 1.6f * cap, 1f, 0.15f, 0.25f, 0.45f * fade * cap);
 	}
 
 	/** Tube along an arbitrary direction (dx,dy,dz unit); alpha fades to alpha*tailFade at the far end. */
