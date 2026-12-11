@@ -94,6 +94,7 @@ public final class ScriptFx {
 				case 11 -> scatter(pose, vc, p, dr, (int) e0, s0, s1, e1 * u, seed, r, g, b, alpha);
 				case 12 -> bolt(pose, vc, p, dr, s0, s1, seed + (int) (t * 0.9f), r, g, b, alpha);
 				case 13 -> funnel(pose, vc, p, s0, s1, e0, (int) e1, t, r, g, b, alpha);
+				case 16 -> gear(pose, vc, p, dr, s0, (int) e0, e1 * t, r, g, b, alpha);
 				case 15 -> cracks(pose, vc, p, (int) e0, lerp(d[o + 17], d[o + 18], u), s1, seed, r, g, b, alpha);
 				default -> {
 				}
@@ -167,6 +168,30 @@ public final class ScriptFx {
 			float[] q2 = add(c, bs[0], c1 * ro, bs[1], s1 * ro), q3 = add(c, bs[0], c0 * ro, bs[1], s0 * ro);
 			GlowFx.quad(pose, vc, q0, q1, q2, q3, r, g, b, a, a);
 			GlowFx.quad(pose, vc, q1, q0, q3, q2, r, g, b, a, a);
+		}
+	}
+
+	/** Toothed wheel: rim, teeth, spokes and a hub, turning by {@code spin} radians. */
+	private static void gear(PoseStack.Pose pose, VertexConsumer vc, float[] c, float[] n, float rad, int teeth, float spin, float r, float g, float b, float a) {
+		if (rad <= 0.2f || teeth < 3) return;
+		float[][] bs = basis(n);
+		ringN(pose, vc, c, n, rad * 0.86f, rad * 0.07f, r, g, b, a);
+		ringN(pose, vc, c, n, rad * 0.30f, rad * 0.05f, r, g, b, a * 0.9f);
+		for (int i = 0; i < teeth; i++) {
+			double a0 = spin + i * Math.PI * 2 / teeth, half = Math.PI / teeth * 0.5;
+			float ri = rad * 0.86f, ro = rad * 1.08f;
+			float[] q0 = add(c, bs[0], (float) Math.cos(a0 - half) * ri, bs[1], (float) Math.sin(a0 - half) * ri);
+			float[] q1 = add(c, bs[0], (float) Math.cos(a0 + half) * ri, bs[1], (float) Math.sin(a0 + half) * ri);
+			float[] q2 = add(c, bs[0], (float) Math.cos(a0 + half * 0.7) * ro, bs[1], (float) Math.sin(a0 + half * 0.7) * ro);
+			float[] q3 = add(c, bs[0], (float) Math.cos(a0 - half * 0.7) * ro, bs[1], (float) Math.sin(a0 - half * 0.7) * ro);
+			GlowFx.quad(pose, vc, q0, q1, q2, q3, r, g, b, a, a);
+			GlowFx.quad(pose, vc, q1, q0, q3, q2, r, g, b, a, a);
+		}
+		for (int i = 0; i < 6; i++) {
+			double a0 = spin + i * Math.PI / 3;
+			float dx = (float) Math.cos(a0), dy = (float) Math.sin(a0);
+			float[] dir = {bs[0][0] * dx + bs[1][0] * dy, bs[0][1] * dx + bs[1][1] * dy, bs[0][2] * dx + bs[1][2] * dy};
+			GlowFx.bar(pose, vc, c[0] + dir[0] * rad * 0.3f, c[1] + dir[1] * rad * 0.3f, c[2] + dir[2] * rad * 0.3f, dir[0], dir[1], dir[2], rad * 0.56f, rad * 0.035f, r, g, b, a, 1f, 4);
 		}
 	}
 

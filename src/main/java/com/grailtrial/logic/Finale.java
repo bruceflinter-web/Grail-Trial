@@ -57,7 +57,7 @@ final class Finale {
 		// the cut: a golden crescent as tall as a tower sweeping away, plus a flat wave across the ground
 		s.arc(27, 56, 0, 2, 4, 1, 0, 0, 10, 4, -80, 80, GOLD, 0.95).s0(10, 70).s1(3, 14).at(0, 2, 4).to(0, 8, dz * 0.6).grow(3, 12);
 		s.arc(29, 56, 0, 0.4, 4, 0, 1, 0, 8, 2.4, -60, 60, WHITE, 0.9).s0(8, 90).s1(2, 10).at(0, 0.4, 4).to(0, 0.4, dz * 0.7).dir(0, 1, 0).dirTo(0, 1, 0).grow(3, 12);
-		s.tube(27, 58, 0, 2, 1, 0, 0.02, 1, 40, 2.4, GOLD, 0.9).s0(10, dz + 80).s1(1.2, 5).grow(3, 12);
+		s.tube(27, 58, 0, 2, 1, 0, 0.02, 1, 40, 2.4, GOLD, 0.9).s0(10, dz).s1(1.2, 5).grow(3, 12);
 		// the sun rises over the impact
 		s.sphere(40, 80, 0, -2, dz, 3, 26, 0xFFE9A0, 0.8).at(0, -4, dz).to(0, 26, dz).grow(8, 20);
 		s.burst(42, 78, 0, 20, dz, 40, 70, 1.4, GOLD, 0.9).s0(10, 80).grow(2, 20);
@@ -151,8 +151,8 @@ final class Finale {
 		s.arc(30, 52, 0, 3, 3, 1, 0, 0, 8, 3.5, -70, 70, RED, 0.95).s0(8, 60).s1(3, 11).at(0, 3, 3).to(0, 6, dz * 0.5).grow(3, 12);
 		s.arc(34, 56, 0, 3, 3, 0.7, 0.7, 0, 8, 3.5, -70, 70, WH, 0.9).s0(8, 66).s1(3, 11).at(0, 3, 3).to(0, 6, dz * 0.55).grow(3, 12);
 		s.arc(38, 60, 0, 3, 3, -0.7, 0.7, 0, 8, 3.5, -70, 70, RED, 0.95).s0(8, 72).s1(3, 12).at(0, 3, 3).to(0, 6, dz * 0.6).grow(3, 12);
-		s.tube(40, 76, 0, 1.6, 2, 0, 0, 1, 20, 3, BLK, 0.7).s0(20, dz + 60).s1(3, 9).grow(3, 14);
-		s.tube(40, 76, 0, 1.6, 2, 0, 0, 1, 20, 1.6, RED, 0.9).s0(20, dz + 60).s1(1.6, 5).grow(3, 14);
+		s.tube(40, 76, 0, 1.6, 2, 0, 0, 1, 20, 3, BLK, 0.7).s0(20, dz).s1(3, 9).grow(3, 14);
+		s.tube(40, 76, 0, 1.6, 2, 0, 0, 1, 20, 1.6, RED, 0.9).s0(20, dz).s1(1.6, 5).grow(3, 14);
 		for (int k = 0; k < 8; k++) s.bolt(44 + k * 3, 60 + k * 3, 0, 1.6, 4 + k * dz / 9, 0, 1, 0.1, 26, 5, WH, 0.9).seed(k * 7);
 		s.sphere(60, 96, 0, 6, dz, 4, 34, RED, 0.7).grow(8, 20);
 		s.cracks(58, 100, 0, 0.1, dz, 22, 70, 0.8, RED, 0.9);
@@ -340,9 +340,9 @@ final class Finale {
 		}
 		// Enuma Elish: three counter-rotating cylinders
 		s.sphere(50, 100, 0, 3, 3, 0.5, 6, RED, 0.8).grow(6, 10);
-		s.helix(54, 100, 0, 3, 3, 0, 0.02, 1, 40, 3.2, 3, 4, RED, 0.9).s0(40, dz + 80).grow(4, 12);
-		s.helix(54, 100, 0, 3, 3, 0, 0.02, 1, 40, 1.6, 3, -6, GOLD, 0.9).s0(40, dz + 80).grow(4, 12);
-		s.tube(54, 100, 0, 3, 3, 0, 0.02, 1, 40, 2.2, WH, 0.95).s0(40, dz + 80).s1(2.2, 3.4).grow(4, 12);
+		s.helix(54, 100, 0, 3, 3, 0, 0.02, 1, 40, 3.2, 3, 4, RED, 0.9).s0(40, dz).grow(4, 12);
+		s.helix(54, 100, 0, 3, 3, 0, 0.02, 1, 40, 1.6, 3, -6, GOLD, 0.9).s0(40, dz).grow(4, 12);
+		s.tube(54, 100, 0, 3, 3, 0, 0.02, 1, 40, 2.2, WH, 0.95).s0(40, dz).s1(2.2, 3.4).grow(4, 12);
 		s.sphere(78, 120, 0, 8, dz, 4, 38, RED, 0.7).grow(6, 24);
 		s.tube(80, 130, 0, 0, dz, 0, 1, 0, 20, 5, GOLD, 0.9).s0(20, 220).s1(5, 14).grow(6, 24);
 		s.cracks(78, 130, 0, 0.1, dz, 24, 90, 0.9, RED, 0.9);
@@ -412,43 +412,89 @@ final class Finale {
 		at(c, 48, () -> Setpiece.stage(c, end, 24, D * 0.8f, Pal.WHITE, After.HOLY, 0xFFFFFF));
 	}
 
-	/** Unlimited Blade Works: gear-rings turn in a red sky, a field of swords rises from the ground, the sky rains blades, one breaks into fire. */
+	/**
+	 * Unlimited Blade Works as a reality marble: the sky burns amber and fills with turning black gears, hundreds of swords
+	 * push up out of a barren field, three volleys fall from the gears, and the planted blades detonate in a chain.
+	 */
 	static void ubw(Ctx c, Vec3 at, Vec3 f, Vec3 o) {
 		ServerLevel l = c.level();
 		double dz = Finishers.reach("emiya", dist(o, at, f));
 		Vec3 end = ground(c, o, f, dz, 0);
-		int ORG = 0xFF8A30, STEEL = 0xCFE0FF, FIRE = 0xFF4A10;
-		Script s = new Script(l, o, f);
-		for (int k = 0; k < 5; k++) {
-			s.ring(2 + k * 2, 100, 0, 70 + k * 6, dz * 0.6, 20 + k * 12, 20 + k * 12, 0.8, k % 2 == 0 ? ORG : STEEL, 0.85).dir(0.3 * k, 1, 0).dirTo(-0.4, 1, 0.3 * k).grow(8, 14);
+		int ORG = 0xFF8A30, STEEL = 0xCFE0FF, FIRE = 0xFF4A10, DARK = 0x1A0600, AMB = 0xFFB040, RED = 0xB02010;
+		double cz = dz * 0.55;
+
+		Script sky = new Script(l, o, f);
+		sky.sphere(0, 135, 0, 0, cz, 210, 210, FIRE, 0.20).grow(26, 30);
+		sky.sphere(10, 135, 0, 0, cz, 190, 190, AMB, 0.10).grow(30, 30);
+		sky.disc(0, 135, 0, 0.15, cz, 30, dz * 0.9 + 40, FIRE, 0.22).grow(30, 30);
+		sky.scatter(8, 135, 0, 5, cz, 200, 70, 0.16, 0, 1, 0, 40, ORG, 0.9);
+		for (int i = 0; i < 11; i++) {
+			double ang = i * 2.4 + 0.5, dist = 40 + (i % 4) * 25;
+			double gx = Math.cos(ang) * dist, gz = cz + Math.sin(ang) * dist * 1.3, gy = 45 + (i % 5) * 16;
+			double rad = 16 + (i % 4) * 11;
+			double nx = -gx, ny = -(gy - 6), nz = cz - gz;
+			int t0 = 2 + i * 2;
+			sky.disc(t0, 135, gx, gy, gz, rad * 0.95, rad * 0.95, DARK, 0.55).dir(nx, ny, nz).grow(14, 24);
+			sky.gear(t0, 135, gx, gy, gz, nx, ny, nz, rad, 12 + (i % 5) * 3, (i % 2 == 0 ? 1 : -1) * (0.03 + 0.01 * (i % 3)), i % 3 == 0 ? AMB : ORG, 0.92).grow(14, 24);
 		}
-		s.disc(0, 100, 0, 0.1, dz, 6, 70, FIRE, 0.35).grow(14, 20);
-		// swords planted across the field, rising out of the ground
-		for (int i = 0; i < 46; i++) {
-			double a = R.nextDouble() * Math.PI * 2, rad = 6 + Math.sqrt(R.nextDouble()) * 48;
-			double x = Math.cos(a) * rad, z = dz + Math.sin(a) * rad;
-			int t0 = 4 + i / 2;
-			s.sword(t0, 100, x, -3, z, 0.15, 1, 0.1, 4.5 + R.nextDouble() * 3, i % 3 == 0 ? FIRE : STEEL).at(x, -3, z).to(x, 1.2, z).dirTo(R.nextDouble() * 0.3 - 0.15, 1, R.nextDouble() * 0.3 - 0.15).grow(4, 14);
+		sky.play();
+
+		// the field of swords: three batches so the whole plain fills in
+		for (int batch = 0; batch < 3; batch++) {
+			Script sw = new Script(l, o, f);
+			for (int i = 0; i < 150; i++) {
+				double x = (R.nextDouble() - 0.5) * 130, z = -12 + R.nextDouble() * (dz + 62);
+				if (x * x + z * z < 49) continue;
+				double len = 4 + R.nextDouble() * 5.5;
+				int t0 = 6 + batch * 6 + R.nextInt(30);
+				int col = R.nextDouble() < 0.55 ? STEEL : R.nextDouble() < 0.6 ? ORG : RED;
+				double lean = 0.14;
+				sw.sword(t0, 135, x, -len, z, 0, 1, 0, len, col).at(x, -len + 0.5, z).to(x, 0.4 + R.nextDouble() * 0.6, z)
+						.dir((R.nextDouble() - 0.5) * lean * 2, 1, (R.nextDouble() - 0.5) * lean * 2).grow(3, 22);
+			}
+			sw.play();
 		}
-		s.scatter(10, 100, 0, 6, dz, 200, 40, 0.14, 0, 1, 0, 16, FIRE, 0.9);
-		// the volley
-		for (int i = 0; i < 24; i++) {
-			double x = (R.nextDouble() - 0.5) * 70, z = dz + (R.nextDouble() - 0.5) * 70;
-			int t0 = 38 + i;
-			s.sword(t0, t0 + 18, x, 70, z, 0, -1, 0, 5, STEEL).at(x, 70, z).to(x, 1, z).dirTo(0, -1, 0).grow(0, 3);
-			s.burst(t0 + 14, t0 + 26, x, 0.8, z, 8, 3.5, 0.15, ORG, 0.9);
+
+		// three volleys falling from the gears
+		for (int w = 0; w < 3; w++) {
+			Script v = new Script(l, o, f);
+			for (int i = 0; i < 52; i++) {
+				double x = (R.nextDouble() - 0.5) * 100, z = cz + (R.nextDouble() - 0.5) * (dz + 40);
+				double sx = x + (R.nextDouble() - 0.5) * 30, sz = z - 18 - R.nextDouble() * 12;
+				if (x * x + (z - 0) * (z - 0) < 100) continue;
+				int t0 = 38 + w * 16 + i / 3;
+				double len = 3.5 + R.nextDouble() * 3;
+				v.sword(t0, t0 + 15, sx, 100, sz, x - sx, -100, z - sz, len, i % 2 == 0 ? STEEL : ORG).at(sx, 100, sz).to(x, 1.2, z).dir(x - sx, -100, z - sz).grow(0, 3);
+				v.tube(t0, t0 + 15, sx, 100, sz, x - sx, -100, z - sz, 14, 0.07, AMB, 0.55).at(sx, 100, sz).to(x, 1.2, z).dir(x - sx, -100, z - sz).s0(14, 4).grow(0, 3);
+				v.burst(t0 + 14, t0 + 26, x, 1.0, z, 8, 4, 0.12, AMB, 0.9);
+			}
+			v.play();
 		}
-		// broken phantasm
-		s.sphere(76, 116, 0, 8, dz, 3, 30, 0xFFF0C0, 0.9).grow(3, 20);
-		s.sphere(78, 120, 0, 8, dz, 4, 46, FIRE, 0.6).grow(4, 24);
-		s.ring(78, 118, 0, 1, dz, 4, 100, 1.8, ORG, 0.85);
-		s.play();
-		pose(c, 4, 90);
-		for (int w = 0; w < 6; w++) {
+
+		// the planted blades go off one after another, then the heart of the field
+		Script fin = new Script(l, o, f);
+		for (int i = 0; i < 9; i++) {
+			double x = (R.nextDouble() - 0.5) * 60, z = cz + (R.nextDouble() - 0.5) * (dz * 0.9);
+			int t0 = 72 + i * 3;
+			fin.sphere(t0, t0 + 22, x, 3, z, 2, 9 + R.nextDouble() * 6, AMB, 0.9).grow(2, 12);
+			fin.sphere(t0, t0 + 24, x, 3, z, 3, 14 + R.nextDouble() * 8, FIRE, 0.6).grow(3, 14);
+			fin.ring(t0, t0 + 18, x, 0.8, z, 3, 26, 0.7, ORG, 0.8);
+		}
+		fin.sphere(96, 140, 0, 8, dz, 4, 34, 0xFFF0C0, 0.9).grow(3, 22);
+		fin.sphere(98, 144, 0, 8, dz, 5, 50, FIRE, 0.6).grow(4, 26);
+		fin.ring(98, 140, 0, 1, dz, 4, 100, 1.8, ORG, 0.85);
+		fin.play();
+
+		pose(c, 4, 100);
+		for (int w = 0; w < 9; w++) {
 			final int ww = w;
-			at(c, 38 + w * 6, () -> Setpiece.stage(c, ground(c, o, f, dz + Math.cos(ww * 1.7) * 26, Math.sin(ww * 1.7) * 26), 12 + ww, D * 0.35f, Pal.ORANGE, After.FIRE, 0xFF8A30));
+			at(c, 42 + w * 5, () -> Setpiece.stage(c, ground(c, o, f, dz * 0.25 + ww * dz * 0.08, Math.cos(ww * 2.1) * 34), 10 + (ww % 3) * 2, D * 0.3f, Pal.ORANGE, After.FIRE, 0xFF8A30));
 		}
-		at(c, 76, () -> Setpiece.stage(c, end, 38, D, Pal.ORANGE, After.FIRE, 0xFF4A10));
+		for (int w = 0; w < 3; w++) {
+			final int ww = w;
+			at(c, 70 + w * 8, () -> Setpiece.stage(c, ground(c, o, f, dz * (0.45 + 0.2 * ww), (ww - 1) * 26), 22, D * 0.6f, Pal.ORANGE, After.FIRE, 0xFF8A30));
+		}
+		at(c, 96, () -> Setpiece.stage(c, end, 40, D, Pal.ORANGE, After.FIRE, 0xFF4A10));
 	}
 
 	/** Emiya (Assassin): fast, cold, nearly silent - eight short shadow cuts snap in and out around the target. */

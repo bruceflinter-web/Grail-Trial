@@ -142,6 +142,11 @@ public final class Script {
 		return el(CRACKS, t0, t1).at(x, y, z).s0(radius * 0.1, radius).s1(width).extra(count, 0).rgb(rgb).alpha(a);
 	}
 
+	/** A toothed wheel standing in the plane with normal (nx,ny,nz), turning spin radians per tick. */
+	public E gear(int t0, int t1, double x, double y, double z, double nx, double ny, double nz, double rad, int teeth, double spin, int rgb, double a) {
+		return el(16, t0, t1).at(x, y, z).dir(nx, ny, nz).s0(rad).extra(teeth, spin).rgb(rgb).alpha(a);
+	}
+
 	/** Send to every player within 300 blocks of the origin. */
 	public void play() {
 		for (E e : pending) e.commit();

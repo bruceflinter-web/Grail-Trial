@@ -101,7 +101,7 @@ public final class GlowFx {
 		// ---- energy blade from the sword tip: starts at sword width, flares, then runs as a soft glowing column
 		float tipx = px + dx * 2.5f, tipy = py + dy * 2.5f, tipz = pz + dz * 2.5f;
 		float grow = smooth((t - 8f) / 16f);
-		float len = 70f * grow + 330f * smooth((t - SWING) / 12f);
+		float len = 70f * grow + 120f * smooth((t - SWING) / 12f);   // ends at the last explosion (180 + margin)
 		float w = Math.min(1f, (t - 8f) / 6f);
 		if (w > 0f && len > 0.5f) {
 			float flare = smooth((t - SWING) / 8f);
