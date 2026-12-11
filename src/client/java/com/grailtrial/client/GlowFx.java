@@ -164,13 +164,14 @@ public final class GlowFx {
 		if (fade <= 0.01f) return;
 		float d = smooth(t / 12f);
 		float S = size * d;
-		float lift = S * 0.45f;
-		blob(pose, vc, lift, S * 0.40f, t, 1.0f, 1f, 1f, 0.85f, 0.98f * fade, 0.10f);      // white-hot core
-		blob(pose, vc, lift, S * 0.62f, t, 2.3f, 1f, 0.62f, 0.10f, 0.96f * fade, 0.14f);   // yellow-orange mass
-		blob(pose, vc, lift, S * 0.84f, t, 3.7f, 1f, 0.28f, 0.04f, 0.94f * fade, 0.18f);   // orange body
-		blob(pose, vc, lift * 1.04f, S * 1.02f, t, 5.1f, 0.75f, 0.06f, 0.02f, 0.88f * fade, 0.22f);   // dark red rind
-		tube(pose, vc, 0, 0, 0, size * 1.6f * d, S * 0.26f, 1f, 0.2f, 0.05f, 0.92f * fade, 0.5f);
-		disc(pose, vc, 0.3f, 0, S * 1.7f, 1f, 0.3f, 0.1f, 0.75f * fade);
+		float B = S * 0.5f;                 // solid fireball radius (the crater is about size/2.2)
+		float lift = B * 0.55f;
+		blob(pose, vc, lift, B * 0.40f, t, 1.0f, 1f, 1f, 0.85f, 0.98f * fade, 0.10f);      // white-hot core
+		blob(pose, vc, lift, B * 0.62f, t, 2.3f, 1f, 0.62f, 0.10f, 0.96f * fade, 0.14f);   // yellow-orange mass
+		blob(pose, vc, lift, B * 0.84f, t, 3.7f, 1f, 0.28f, 0.04f, 0.94f * fade, 0.18f);   // orange body
+		blob(pose, vc, lift * 1.04f, B * 1.0f, t, 5.1f, 0.75f, 0.06f, 0.02f, 0.88f * fade, 0.22f);   // dark red rind
+		tube(pose, vc, 0, 0, 0, size * 1.1f * d, B * 0.3f, 1f, 0.2f, 0.05f, 0.92f * fade, 0.5f);
+		disc(pose, vc, 0.3f, 0, B * 1.6f, 1f, 0.3f, 0.1f, 0.75f * fade);
 		for (int k = 0; k < 3; k++) {
 			float u = smooth((t - k * 5f) / 24f);
 			if (u > 0f && u < 1f) ring(pose, vc, 1.2f + k, size * 0.4f + size * 2f * u, size * 0.05f + 0.8f, k == 1 ? 0.9f : 1f, 0.4f, k == 1 ? 1f : 0.7f, 0.9f * (1f - u) * fade);

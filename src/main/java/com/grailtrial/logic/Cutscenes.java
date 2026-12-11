@@ -159,7 +159,7 @@ public final class Cutscenes {
 			shots.add(Cine.line(12, rel(o, fl, rt, 2.6, 0.2, 1.75), rel(o, fl, rt, 2.0, 0, 1.8), head, head.add(0, 0.1, 0)));
 			if (s.id().equals("artoria_alter")) {
 				// A) full side profile of the cut: caster, sword and the beam leaving it, all in frame
-				shots.add(Cine.line(com.grailtrial.net.Net.T(34), rel(o, fl, rt, 20, 24, 4.2), rel(o, fl, rt, 25, 21, 3.6), rel(o, fl, rt, 12, 0, 4.0), rel(o, fl, rt, 20, 0, 4.4)));
+				shots.add(Cine.line(com.grailtrial.net.Net.T(34), rel(o, fl, rt, 9, 30, 5.0), rel(o, fl, rt, 14, 27, 4.5), rel(o, fl, rt, 9, 0, 4.0), rel(o, fl, rt, 14, 0, 4.4)));
 				// B) angled shot from behind-right: the player still holding the sword, the beam running off toward the impacts
 				shots.add(Cine.line(com.grailtrial.net.Net.T(24), rel(o, fl, rt, -7, 8, 3.0), rel(o, fl, rt, -4, 6, 3.5), rel(o, fl, rt, 18, -1, 4.0), rel(o, fl, rt, 70, 0, 9.0)));
 				// C) the bird's-eye over the main explosion
