@@ -157,11 +157,20 @@ public final class Cutscenes {
 			Vec3 imp = Fx.ground(new Fx.Ctx(p, l, l.getServer()), o.add(fl.scale(D)));
 			shots.add(Cine.line(22, rel(o, fl, rt, 11, 1.5, 2.4), rel(o, fl, rt, 7.5, 0.5, 2.0), chest.add(0, 0.6, 0), chest.add(0, 0.9, 0)));
 			shots.add(Cine.line(12, rel(o, fl, rt, 2.6, 0.2, 1.75), rel(o, fl, rt, 2.0, 0, 1.8), head, head.add(0, 0.1, 0)));
-			shots.add(Cine.line(com.grailtrial.net.Net.T(26), rel(o, fl, rt, -5, 0.8, 0.9), rel(o, fl, rt, -7.5, 0.4, 1.6), o.add(0, 24, 0), o.add(fl.scale(4)).add(0, 30, 0)));
-			shots.add(Cine.line(com.grailtrial.net.Net.T(20), rel(o, fl, rt, -4.2, 1.1, 2.5), rel(o, fl, rt, -6.5, 1.6, 3.2), o.add(fl.scale(D * 0.22)).add(0, 6, 0), o.add(fl.scale(D * 0.6)).add(0, 8, 0)));
-			shots.add(Cine.line(com.grailtrial.net.Net.T(16), rel(o, fl, rt, 13, -2, 1.1), rel(o, fl, rt, 10, 1.5, 1.4), chest.add(0, 1.5, 0), chest.add(0, 3, 0)));
-			shots.add(Cine.line(com.grailtrial.net.Net.T(30), rel(o, fl, rt, D * 0.33, D * 0.39, 14), rel(o, fl, rt, D * 0.6, D * 0.44, 18), o.add(fl.scale(D * 0.5)).add(0, 6, 0), o.add(fl.scale(D * 0.78)).add(0, 6, 0)));
-			shots.add(Cine.line(com.grailtrial.net.Net.T(40), imp.add(rt.scale(D * 0.67)).add(fl.scale(-D * 0.39)).add(0, 60 * k, 0), imp.add(rt.scale(D * 0.78)).add(fl.scale(-D * 0.25)).add(0, 75 * k, 0), imp.add(0, 8, 0), imp.add(0, 14, 0)));
+			if (s.id().equals("artoria_alter")) {
+				// A) full side profile of the cut: caster, sword and the beam leaving it, all in frame
+				shots.add(Cine.line(com.grailtrial.net.Net.T(34), rel(o, fl, rt, 20, 24, 4.2), rel(o, fl, rt, 25, 21, 3.6), rel(o, fl, rt, 12, 0, 4.0), rel(o, fl, rt, 20, 0, 4.4)));
+				// B) angled shot from behind-right: the player still holding the sword, the beam running off toward the impacts
+				shots.add(Cine.line(com.grailtrial.net.Net.T(24), rel(o, fl, rt, -7, 8, 3.0), rel(o, fl, rt, -4, 6, 3.5), rel(o, fl, rt, 18, -1, 4.0), rel(o, fl, rt, 70, 0, 9.0)));
+				// C) the bird's-eye over the main explosion
+				shots.add(Cine.line(com.grailtrial.net.Net.T(60), imp.add(rt.scale(D * 0.67)).add(fl.scale(-D * 0.39)).add(0, 60 * k, 0), imp.add(rt.scale(D * 0.78)).add(fl.scale(-D * 0.25)).add(0, 75 * k, 0), imp.add(0, 8, 0), imp.add(0, 14, 0)));
+			} else {
+				shots.add(Cine.line(com.grailtrial.net.Net.T(26), rel(o, fl, rt, -5, 0.8, 0.9), rel(o, fl, rt, -7.5, 0.4, 1.6), o.add(0, 24, 0), o.add(fl.scale(4)).add(0, 30, 0)));
+				shots.add(Cine.line(com.grailtrial.net.Net.T(20), rel(o, fl, rt, -4.2, 1.1, 2.5), rel(o, fl, rt, -6.5, 1.6, 3.2), o.add(fl.scale(D * 0.22)).add(0, 6, 0), o.add(fl.scale(D * 0.6)).add(0, 8, 0)));
+				shots.add(Cine.line(com.grailtrial.net.Net.T(16), rel(o, fl, rt, 13, -2, 1.1), rel(o, fl, rt, 10, 1.5, 1.4), chest.add(0, 1.5, 0), chest.add(0, 3, 0)));
+				shots.add(Cine.line(com.grailtrial.net.Net.T(30), rel(o, fl, rt, D * 0.33, D * 0.39, 14), rel(o, fl, rt, D * 0.6, D * 0.44, 18), o.add(fl.scale(D * 0.5)).add(0, 6, 0), o.add(fl.scale(D * 0.78)).add(0, 6, 0)));
+				shots.add(Cine.line(com.grailtrial.net.Net.T(40), imp.add(rt.scale(D * 0.67)).add(fl.scale(-D * 0.39)).add(0, 60 * k, 0), imp.add(rt.scale(D * 0.78)).add(fl.scale(-D * 0.25)).add(0, 75 * k, 0), imp.add(0, 8, 0), imp.add(0, 14, 0)));
+			}
 		} else switch (in.rig) {
 			case HERO -> {
 				shots.add(Cine.line(HIT_AFTER + 4, rel(o, fl, rt, -4.5, 2.0, 3.0), rel(o, fl, rt, -9, 1.0, 6.0), chest.add(fl.scale(2)), mid));
