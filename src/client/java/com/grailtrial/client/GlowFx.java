@@ -24,13 +24,26 @@ public final class GlowFx {
 
 	private static final List<Inst> ACTIVE = new ArrayList<>();
 
+	private static long tickN, lastTickNs = System.nanoTime();
+
+	/** Animation clock driven by game ticks (so pauses and slow frames cannot desync effects from the cutscene), smoothed between ticks. */
+	static long clockNs() {
+		return tickN * 50_000_000L + Math.min(50_000_000L, System.nanoTime() - lastTickNs);
+	}
+
 	public static void register() {
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (mc.level != null && !mc.isPaused()) {
+				tickN++;
+				lastTickNs = System.nanoTime();
+			}
+		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> draw(ctx.submitNodeCollector(), ctx.poseStack()));
 	}
 
 	public static void start(Net.GlowS2C p) {
 		Minecraft.getInstance().execute(() -> ACTIVE.add(new Inst(p.kind(),
-				new Vec3(p.x8() / 8.0, p.y8() / 8.0, p.z8() / 8.0), (float) Math.toRadians(p.yawDeg()), System.nanoTime(), p.ticks())));
+				new Vec3(p.x8() / 8.0, p.y8() / 8.0, p.z8() / 8.0), (float) Math.toRadians(p.yawDeg()), clockNs(), p.ticks())));
 	}
 
 	public static void reset() {
@@ -45,7 +58,7 @@ public final class GlowFx {
 		if (mc.level == null) return;
 		Vec3 cam = camPos;
 		if (cam == null) return;
-		long now = System.nanoTime();
+		long now = clockNs();
 		ACTIVE.removeIf(i -> (now - i.startNs()) / 50_000_000.0 > i.ticks());
 		for (Inst in : ACTIVE) {
 			float t = (now - in.startNs()) / 50_000_000f / com.grailtrial.net.Net.TIME; // authored ticks since start

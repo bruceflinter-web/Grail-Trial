@@ -24,7 +24,7 @@ public final class ScriptFx {
 	public static void start(Net.ScriptS2C p) {
 		float[] d = new float[p.data().size()];
 		for (int i = 0; i < d.length; i++) d[i] = p.data().get(i);
-		Inst in = new Inst(new Vec3(p.x8() / 8.0, p.y8() / 8.0, p.z8() / 8.0), (float) Math.toRadians(p.yawDeg()), System.nanoTime(), p.ticks(), d);
+		Inst in = new Inst(new Vec3(p.x8() / 8.0, p.y8() / 8.0, p.z8() / 8.0), (float) Math.toRadians(p.yawDeg()), GlowFx.clockNs(), p.ticks(), d);
 		Minecraft.getInstance().execute(() -> ACTIVE.add(in));
 	}
 
@@ -34,7 +34,7 @@ public final class ScriptFx {
 
 	static void draw(SubmitNodeCollector sub, PoseStack ps, Vec3 cam) {
 		if (ACTIVE.isEmpty() || cam == null) return;
-		long now = System.nanoTime();
+		long now = GlowFx.clockNs();
 		ACTIVE.removeIf(i -> (now - i.startNs()) / 50_000_000.0 > i.ticks() + 4);
 		for (Inst in : ACTIVE) {
 			final float t = (now - in.startNs()) / 50_000_000f / com.grailtrial.net.Net.TIME;
