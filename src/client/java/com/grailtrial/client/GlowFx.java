@@ -98,40 +98,63 @@ public final class GlowFx {
 		bar(pose, vc, px + dx * 0.5f + shake, py + dy * 0.5f, pz + dz * 0.5f, dx, dy, dz, 2.0f, 0.15f, 0.06f, 0.04f, 0.1f, 1f, 1f, 4);       // blade
 		bar(pose, vc, px + dx * 0.5f, py + dy * 0.5f, pz + dz * 0.5f, dx, dy, dz, 2.0f, 0.2f, 1f, 0.05f, 0.15f, 0.55f * fade, 0.6f, 4);       // red edge glow
 
-		// ---- energy blade from the sword tip
+		// ---- energy blade from the sword tip: starts at sword width, flares, then runs as a soft glowing column
 		float tipx = px + dx * 2.5f, tipy = py + dy * 2.5f, tipz = pz + dz * 2.5f;
 		float grow = smooth((t - 8f) / 16f);
 		float len = 70f * grow + 330f * smooth((t - SWING) / 12f);
 		float w = Math.min(1f, (t - 8f) / 6f);
 		if (w > 0f && len > 0.5f) {
-			float rr = 1f + 0.5f * smooth((t - SWING) / 8f);
-			bar(pose, vc, tipx, tipy, tipz, dx, dy, dz, len, 4.2f * w * pulse * rr, 0.55f, 0.0f, 0.95f, 0.45f * fade, 0.55f, 12);
-			bar(pose, vc, tipx, tipy, tipz, dx, dy, dz, len, 2.8f * w * pulse * rr, 1f, 0.0f, 0.2f, 0.75f * fade, 0.65f, 12);
-			bar(pose, vc, tipx, tipy, tipz, dx, dy, dz, len, 1.5f * w * rr, 1f, 0.35f, 0.4f, 0.75f * fade, 0.75f, 12);
-			bar(pose, vc, tipx, tipy, tipz, dx, dy, dz, len, 0.6f * w * rr, 1f, 0.95f, 0.95f, 0.95f * fade, 0.95f, 8);
-			// spiralling lightning strands around the blade
-			for (int k = 0; k < 4; k++) {
+			float flare = smooth((t - SWING) / 8f);
+			float Rmax = (1.7f + 2.5f * flare) * w * (0.93f + 0.07f * (float) Math.sin(t * 2.3f));
+			float flareLen = Math.min(len, 6f + 10f * flare);
+			// layered glow: many faint shells from deep purple at the rim to a white-hot core
+			final float[] fr = {1.0f, 0.84f, 0.70f, 0.57f, 0.45f, 0.34f, 0.24f, 0.15f, 0.07f};
+			for (int i = 0; i < fr.length; i++) {
+				float u = i / (float) (fr.length - 1);
+				float cr = 0.45f + 0.55f * u, cg = 0.02f + 0.9f * u * u, cb = 0.9f - 0.35f * u + 0.4f * u * u * u;
+				float al = (0.10f + 0.20f * u) * fade;
+				float rad = Rmax * fr[i] * (1f + 0.04f * (float) Math.sin(t * 3f + i * 1.7f));
+				// short flare from sword width, then the full column
+				barT(pose, vc, tipx, tipy, tipz, dx, dy, dz, flareLen, Math.min(0.32f, rad), rad, cr, cg, cb, al, 1f, 10);
+				barT(pose, vc, tipx + dx * flareLen, tipy + dy * flareLen, tipz + dz * flareLen, dx, dy, dz, len - flareLen, rad, rad * (0.8f + 0.2f * fr[i]), cr, cg, cb, al, 0.55f, 10);
+			}
+			// crackling strands around the blade, jittered so they read as lightning, not wires
+			float ux0 = -dz, uz0 = dx;
+			float ul0 = (float) Math.sqrt(ux0 * ux0 + uz0 * uz0);
+			if (ul0 < 0.01f) { ux0 = 1; uz0 = 0; ul0 = 1; }
+			final float ux = ux0 / ul0, uy = 0, uz = uz0 / ul0;
+			final float vx = dy * uz, vy = dz * ux - dx * uz, vz = -dy * ux;
+			int strands = 6;
+			for (int k = 0; k < strands; k++) {
 				float prevx = 0, prevy = 0, prevz = 0;
-				float ux = -dz, uy = 0, uz = dx;
-				float ul = (float) Math.sqrt(ux * ux + uz * uz);
-				if (ul < 0.01f) { ux = 1; uz = 0; ul = 1; }
-				ux /= ul; uz /= ul;
-				float vx = dy * uz, vy = dz * ux - dx * uz, vz = -dy * ux;
-				int steps = Math.min(40, 6 + (int) (len / 3f));
+				int steps = Math.min(48, 8 + (int) (len / 3f));
 				for (int i = 0; i <= steps; i++) {
 					float along = len * i / steps;
-					float ang = along * 0.45f - t * 0.55f + k * 1.5708f;
-					float rad = 3.2f + 0.6f * (float) Math.sin(along * 0.2f + t);
+					float ang = along * 0.38f - t * 0.6f + k * (6.2832f / strands);
+					float jit = 0.35f * (float) Math.sin(along * 1.7f + t * 7f + k * 3f) + 0.25f * (float) Math.sin(along * 3.9f - t * 11f + k);
+					float rad = Rmax * (0.95f + jit * 0.5f) + 0.3f;
 					float cx = tipx + dx * along + (ux * (float) Math.cos(ang) + vx * (float) Math.sin(ang)) * rad;
 					float cyv = tipy + dy * along + (uy * (float) Math.cos(ang) + vy * (float) Math.sin(ang)) * rad;
 					float cz = tipz + dz * along + (uz * (float) Math.cos(ang) + vz * (float) Math.sin(ang)) * rad;
 					if (i > 0) {
 						float ex = cx - prevx, ey = cyv - prevy, ez = cz - prevz;
 						float el = (float) Math.sqrt(ex * ex + ey * ey + ez * ez);
-						if (el > 0.01f) bar(pose, vc, prevx, prevy, prevz, ex / el, ey / el, ez / el, el, 0.18f, k % 2 == 0 ? 0.8f : 1f, k % 2 == 0 ? 0.2f : 0.05f, 1f, 0.9f * fade, 0.9f, 4);
+						if (el > 0.01f) bar(pose, vc, prevx, prevy, prevz, ex / el, ey / el, ez / el, el, 0.09f, k % 2 == 0 ? 1f : 0.85f, k % 2 == 0 ? 0.55f : 0.15f, 1f, 0.95f * fade, 0.9f, 4);
 					}
 					prevx = cx; prevy = cyv; prevz = cz;
 				}
+			}
+			// sparks thrown off the column, new positions every couple of ticks
+			int seed = (int) (t * 0.7f);
+			for (int i = 0; i < 28; i++) {
+				float h1 = hash(seed * 31 + i * 7), h2 = hash(seed * 17 + i * 13 + 5), h3 = hash(seed * 7 + i * 29 + 11);
+				float along = h1 * len;
+				float a2 = h2 * 6.2832f;
+				float r2 = Rmax * (1.0f + 1.4f * h3);
+				float sx = tipx + dx * along + (ux * (float) Math.cos(a2) + vx * (float) Math.sin(a2)) * r2;
+				float sy = tipy + dy * along + (uy * (float) Math.cos(a2) + vy * (float) Math.sin(a2)) * r2;
+				float sz = tipz + dz * along + (uz * (float) Math.cos(a2) + vz * (float) Math.sin(a2)) * r2;
+				bar(pose, vc, sx, sy, sz, (ux * (float) Math.cos(a2) + vx * (float) Math.sin(a2)), (vy * (float) Math.sin(a2)), (uz * (float) Math.cos(a2) + vz * (float) Math.sin(a2)), 0.5f + 1.5f * h3, 0.05f, 1f, 0.8f, 0.9f, 0.9f * fade, 0.1f, 4);
 			}
 		}
 		// ground flare under the caster
@@ -225,6 +248,33 @@ public final class GlowFx {
 			float[] q1 = {ox + (ux * c1 + vx * s1) * rad, oy + (uy * c1 + vy * s1) * rad, oz + (uz * c1 + vz * s1) * rad};
 			float[] e0 = {q0[0] + dx * len, q0[1] + dy * len, q0[2] + dz * len};
 			float[] e1 = {q1[0] + dx * len, q1[1] + dy * len, q1[2] + dz * len};
+			quad(p, vc, q0, q1, e1, e0, r, g, b, alpha, alpha * tailFade);
+			quad(p, vc, q1, q0, e0, e1, r, g, b, alpha, alpha * tailFade);
+		}
+	}
+
+	static float hash(int n) {
+		n = (n << 13) ^ n;
+		return (1f - ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7fffffff) / 1073741824f) * 0.5f + 0.5f;
+	}
+
+	/** Tapered tube: radius r0 at the start, r1 at the end. */
+	static void barT(PoseStack.Pose p, VertexConsumer vc, float ox, float oy, float oz, float dx, float dy, float dz,
+	                 float len, float r0, float r1, float r, float g, float b, float alpha, float tailFade, int sides) {
+		if (len <= 0.01f || (r0 <= 0.001f && r1 <= 0.001f)) return;
+		float ux, uy, uz;
+		if (Math.abs(dy) < 0.95f) { ux = -dz; uy = 0; uz = dx; } else { ux = 1; uy = 0; uz = 0; }
+		float ul = (float) Math.sqrt(ux * ux + uy * uy + uz * uz);
+		ux /= ul; uy /= ul; uz /= ul;
+		float vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
+		float ex = ox + dx * len, ey = oy + dy * len, ez = oz + dz * len;
+		for (int i = 0; i < sides; i++) {
+			double a = i * Math.PI * 2 / sides, a2 = (i + 1) * Math.PI * 2 / sides;
+			float c0 = (float) Math.cos(a), s0 = (float) Math.sin(a), c1 = (float) Math.cos(a2), s1 = (float) Math.sin(a2);
+			float[] q0 = {ox + (ux * c0 + vx * s0) * r0, oy + (uy * c0 + vy * s0) * r0, oz + (uz * c0 + vz * s0) * r0};
+			float[] q1 = {ox + (ux * c1 + vx * s1) * r0, oy + (uy * c1 + vy * s1) * r0, oz + (uz * c1 + vz * s1) * r0};
+			float[] e0 = {ex + (ux * c0 + vx * s0) * r1, ey + (uy * c0 + vy * s0) * r1, ez + (uz * c0 + vz * s0) * r1};
+			float[] e1 = {ex + (ux * c1 + vx * s1) * r1, ey + (uy * c1 + vy * s1) * r1, ez + (uz * c1 + vz * s1) * r1};
 			quad(p, vc, q0, q1, e1, e0, r, g, b, alpha, alpha * tailFade);
 			quad(p, vc, q1, q0, e0, e1, r, g, b, alpha, alpha * tailFade);
 		}
