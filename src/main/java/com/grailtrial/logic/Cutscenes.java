@@ -103,8 +103,8 @@ public final class Cutscenes {
 
 	static void sound(ServerLevel l, Vec3 at, String name, double vol, double pitch, int range) {
 		String id = name.contains(":") ? name : "grailtrial:cine." + name;
-		Disp.run(l, String.format(Locale.ROOT, "execute positioned %.2f %.2f %.2f run playsound %s master @a[distance=..%d] %.2f %.2f %.2f %.2f %.2f",
-				at.x, at.y, at.z, id, range, at.x, at.y, at.z, vol, pitch, 0.0));
+		Disp.run(l, String.format(Locale.ROOT, "execute positioned %.2f %.2f %.2f run playsound %s master @a[distance=..%d] %.2f %.2f %.2f %.2f %.2f %.2f",
+				at.x, at.y, at.z, id, range, at.x, at.y, at.z, vol, pitch, 0.7));
 	}
 
 	private static String hex(int rgb) {
