@@ -177,7 +177,7 @@ public final class GlowFx {
 		if (fade <= 0.01f) return;
 		float d = smooth(t / 12f);
 		float S = size * d;
-		float B = S * 0.5f;                 // solid fireball radius (the crater is about size/2.2)
+		float B = S * 0.36f;                // solid fireball radius (about 0.8x the crater, which is size/2.2)
 		float lift = B * 0.55f;
 		blob(pose, vc, lift, B * 0.40f, t, 1.0f, 1f, 1f, 0.85f, 0.98f * fade, 0.10f);      // white-hot core
 		blob(pose, vc, lift, B * 0.62f, t, 2.3f, 1f, 0.62f, 0.10f, 0.96f * fade, 0.14f);   // yellow-orange mass

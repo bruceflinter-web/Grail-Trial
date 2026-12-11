@@ -161,7 +161,7 @@ public final class Cutscenes {
 				// A) full side profile of the cut: caster, sword and the beam leaving it, all in frame
 				shots.add(Cine.line(com.grailtrial.net.Net.T(34), rel(o, fl, rt, 9, 30, 5.0), rel(o, fl, rt, 14, 27, 4.5), rel(o, fl, rt, 9, 0, 4.0), rel(o, fl, rt, 14, 0, 4.4)));
 				// B) angled shot from behind-right: the player still holding the sword, the beam running off toward the impacts
-				shots.add(Cine.line(com.grailtrial.net.Net.T(24), rel(o, fl, rt, -7, 8, 3.0), rel(o, fl, rt, -4, 6, 3.5), rel(o, fl, rt, 18, -1, 4.0), rel(o, fl, rt, 70, 0, 9.0)));
+				shots.add(Cine.line(com.grailtrial.net.Net.T(24), rel(o, fl, rt, -9, 15, 3.5), rel(o, fl, rt, -3, 13, 4.2), rel(o, fl, rt, 20, -2, 5.0), rel(o, fl, rt, 70, 0, 9.0)));
 				// C) the bird's-eye over the main explosion
 				shots.add(Cine.line(com.grailtrial.net.Net.T(60), imp.add(rt.scale(D * 0.67)).add(fl.scale(-D * 0.39)).add(0, 60 * k, 0), imp.add(rt.scale(D * 0.78)).add(fl.scale(-D * 0.25)).add(0, 75 * k, 0), imp.add(0, 8, 0), imp.add(0, 14, 0)));
 			} else {
