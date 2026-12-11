@@ -24,7 +24,7 @@ public class GrailClientTest implements FabricClientGameTest {
 			ctx.waitTicks(200);
 
 			// ---- finisher cutscenes: one per camera rig
-			String[] ults = {"artoria_alter"};
+			String[] ults = {"emiya"};
 			int n = 0;
 			for (String id : ults) {
 				sp.getServer().runCommand("tp @a " + (n++ * 160) + " 110 0 0 8");
