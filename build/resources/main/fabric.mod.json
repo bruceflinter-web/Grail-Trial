@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "grailtrial",
+  "version": "1.16.1+mc26.2",
+  "name": "Grail Trial",
+  "description": "A free ability test. Right-click the Holy Grail, bind any Servant, then cast their full kit from an ability wheel. Multiplayer ready.",
+  "authors": ["You"],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/grailtrial/icon.png",
+  "environment": "*",
+  "mixins": [{ "config": "grailtrial.client.mixins.json", "environment": "client" }],
+  "entrypoints": {
+    "main": ["com.grailtrial.GrailTrial"],
+    "client": ["com.grailtrial.client.GrailTrialClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "giveGrailOnJoin": true,
+  "requireGrailToSwitch": true,
+  "allowPvP": true,
+  "damageMultiplier": 1.0,
+  "cooldownMultiplier": 1.0,
+  "blockDamage": true,
+  "maxBlocksPerCast": 30000,
+  "restoreSeconds": 0,
+  "debris": true,
+  "cameraShake": true,
+  "servantSkins": true,
+  "servantModels": true,
+  "cutscenes": true,
+  "finisherCraterRadius": 15,
+  "finisherDebris": 150
+}

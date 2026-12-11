@@ -1,0 +1,154 @@
+{
+ "cine.charge_holy": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/charge_holy"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.charge_holy"
+ },
+ "cine.charge_dark": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/charge_dark"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.charge_dark"
+ },
+ "cine.charge_magic": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/charge_magic"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.charge_magic"
+ },
+ "cine.charge_fire": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/charge_fire"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.charge_fire"
+ },
+ "cine.charge_ice": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/charge_ice"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.charge_ice"
+ },
+ "cine.charge_thunder": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/charge_thunder"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.charge_thunder"
+ },
+ "cine.choir_holy": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/choir_holy"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.choir_holy"
+ },
+ "cine.choir_dark": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/choir_dark"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.choir_dark"
+ },
+ "cine.boom": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/boom"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.boom"
+ },
+ "cine.boom_huge": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/boom_huge"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.boom_huge"
+ },
+ "cine.whoosh": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/whoosh"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.whoosh"
+ },
+ "cine.whip": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/whip"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.whip"
+ },
+ "cine.crack": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/crack"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.crack"
+ },
+ "cine.debris": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/debris"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.debris"
+ },
+ "cine.title": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/title"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.title"
+ },
+ "cine.shatter": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/shatter"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.shatter"
+ },
+ "cine.thunder": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/thunder"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.thunder"
+ },
+ "cine.impact_gold": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/impact_gold"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.impact_gold"
+ },
+ "cine.transform": {
+  "sounds": [
+   {
+    "name": "grailtrial:cine/transform"
+   }
+  ],
+  "subtitle": "grailtrial.subtitle.transform"
+ }
+}
