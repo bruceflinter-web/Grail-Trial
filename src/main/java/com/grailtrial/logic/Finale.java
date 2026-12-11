@@ -424,15 +424,14 @@ final class Finale {
 		double cz = dz * 0.55;
 
 		Script sky = new Script(l, o, f);
-		sky.sphere(0, 135, 0, 0, cz, 210, 210, FIRE, 0.20).grow(26, 30);
-		sky.sphere(10, 135, 0, 0, cz, 190, 190, AMB, 0.10).grow(30, 30);
+		sky.sphere(0, 135, 0, 0, cz, 210, 210, FIRE, 0.36).grow(26, 30);
+		sky.sphere(10, 135, 0, 0, cz, 190, 190, AMB, 0.18).grow(30, 30);
 		sky.disc(0, 135, 0, 0.15, cz, 30, dz * 0.9 + 40, FIRE, 0.22).grow(30, 30);
 		sky.scatter(8, 135, 0, 5, cz, 200, 70, 0.16, 0, 1, 0, 40, ORG, 0.9);
 		for (int i = 0; i < 11; i++) {
-			double ang = i * 2.4 + 0.5, dist = 40 + (i % 4) * 25;
-			double gx = Math.cos(ang) * dist, gz = cz + Math.sin(ang) * dist * 1.3, gy = 45 + (i % 5) * 16;
+			double gx = (i % 2 == 0 ? -1 : 1) * (22 + (i % 4) * 16 + i * 2), gz = 26 + i * (dz + 60) / 11.0, gy = 48 + (i % 5) * 14;
 			double rad = 16 + (i % 4) * 11;
-			double nx = -gx, ny = -(gy - 6), nz = cz - gz;
+			double nx = -gx * 0.3, ny = 14 - gy, nz = -34 - gz;   // faces back toward the caster so the wheels are seen square-on
 			int t0 = 2 + i * 2;
 			sky.disc(t0, 135, gx, gy, gz, rad * 0.95, rad * 0.95, DARK, 0.55).dir(nx, ny, nz).grow(14, 24);
 			sky.gear(t0, 135, gx, gy, gz, nx, ny, nz, rad, 12 + (i % 5) * 3, (i % 2 == 0 ? 1 : -1) * (0.03 + 0.01 * (i % 3)), i % 3 == 0 ? AMB : ORG, 0.92).grow(14, 24);
@@ -476,12 +475,12 @@ final class Finale {
 		for (int i = 0; i < 9; i++) {
 			double x = (R.nextDouble() - 0.5) * 60, z = cz + (R.nextDouble() - 0.5) * (dz * 0.9);
 			int t0 = 72 + i * 3;
-			fin.sphere(t0, t0 + 22, x, 3, z, 2, 9 + R.nextDouble() * 6, AMB, 0.9).grow(2, 12);
-			fin.sphere(t0, t0 + 24, x, 3, z, 3, 14 + R.nextDouble() * 8, FIRE, 0.6).grow(3, 14);
+			fin.sphere(t0, t0 + 22, x, 3, z, 2, 6 + R.nextDouble() * 4, AMB, 0.9).grow(2, 12);
+			fin.sphere(t0, t0 + 24, x, 3, z, 3, 10 + R.nextDouble() * 5, FIRE, 0.6).grow(3, 14);
 			fin.ring(t0, t0 + 18, x, 0.8, z, 3, 26, 0.7, ORG, 0.8);
 		}
-		fin.sphere(96, 140, 0, 8, dz, 4, 34, 0xFFF0C0, 0.9).grow(3, 22);
-		fin.sphere(98, 144, 0, 8, dz, 5, 50, FIRE, 0.6).grow(4, 26);
+		fin.sphere(96, 140, 0, 8, dz, 4, 22, 0xFFF0C0, 0.85).grow(3, 22);
+		fin.sphere(98, 144, 0, 8, dz, 5, 32, FIRE, 0.55).grow(4, 26);
 		fin.ring(98, 140, 0, 1, dz, 4, 100, 1.8, ORG, 0.85);
 		fin.play();
 

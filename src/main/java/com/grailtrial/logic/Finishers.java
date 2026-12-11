@@ -48,6 +48,7 @@ public final class Finishers {
 			case "artoria_lancer" -> Math.max(50, dist * 1.5);
 			case "nero_bride" -> Math.max(50, dist * 1.4);
 			case "artoria_lily", "nero_caster" -> Math.max(36, dist);
+			case "emiya" -> Math.max(110, dist * 1.4);
 			case "gilgamesh_child", "emiya_assassin", "hassan" -> Math.max(34, dist);
 			case "merlin", "medea", "gilgamesh_caster", "jeanne", "jeanne_alter", "musashi" -> Math.max(44, dist * 1.2);
 			default -> Math.max(60, dist * 1.4);
