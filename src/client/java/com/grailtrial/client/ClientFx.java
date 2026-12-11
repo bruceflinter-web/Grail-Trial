@@ -136,7 +136,7 @@ public final class ClientFx {
 
 		if (now < strEnd) {
 			float t = (now - strStart) / (float) Math.max(1, strEnd - strStart);
-			rays(g, w, h, strRgb, 1f - t, 0.28f + 0.2f * t, 72, now);
+			rays(g, w, h, strRgb, (1f - t) * 0.6f, 0.62f + 0.15f * t, 56, now);
 		}
 
 		if (now < ringEnd) {
@@ -158,19 +158,21 @@ public final class ClientFx {
 		if (now < impEnd) {
 			int frame = (int) ((now - impStart) / 50L);
 			boolean dark = frame % 2 == 0;
-			g.fill(0, 0, w, h, dark ? 0xFF000000 : 0xFFFFFFFF);
-			rays(g, w, h, dark ? 0xFFFFFF : impRgb, 1f, 0.12f, 90, impStart / 50L * 7 + frame);
-			if (dark) {
-				int cx = w / 2, cy = h / 2;
-				for (int i = 6; i > 0; i--) g.fill(cx - i * h / 14, cy - i * h / 14, cx + i * h / 14, cy + i * h / 14, Gfx.argb(40, impRgb));
-			}
+			// edge-only impact frame: the middle of the screen always stays visible
+			int bw = (int) (h * 0.10f), bh = (int) (h * 0.10f);
+			int col = dark ? 0xB0000000 : Gfx.argb(170, 0xFFFFFF);
+			g.fill(0, 0, w, bh, col);
+			g.fill(0, h - bh, w, h, col);
+			g.fill(0, bh, bw, h - bh, col);
+			g.fill(w - bw, bh, w, h - bh, col);
+			rays(g, w, h, dark ? 0xFFFFFF : impRgb, 0.7f, 0.66f, 64, impStart / 50L * 7 + frame);
 		}
 
 		if (now < flashEnd) {
 			float t = (now - flashStart) / (float) Math.max(1, flashEnd - flashStart);
 			float a = (1f - t);
 			a = a * a;
-			g.fill(0, 0, w, h, Gfx.argb((int) (230 * a), flashRgb));
+			g.fill(0, 0, w, h, Gfx.argb((int) (70 * a), flashRgb));
 		}
 	}
 
