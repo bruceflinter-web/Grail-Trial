@@ -150,10 +150,10 @@ public final class Servants {
 						c -> { self(c, ABSORPTION, 20, 4); self(c, RESISTANCE, 8, 2); Ults.ward(c, 0xFFB3E6, 7, 8); }),
 				a("hawks_eye", "Hawk's Eye", "Mark every foe in sight and sharpen your senses.", 24, 0xFFD27A,
 						c -> { foes(c, 32, GLOWING, 10, 0); self(c, NIGHT_VISION, 20, 0); self(c, SPEED, 8, 0); }),
-				a("unlimited_blade_works", "Unlimited Blade Works", "Rain a field of swords upon the battlefield.", 40, 0xC8D8FF,
-						c -> volley(c, 42, 10f, 12.0, 0xC8D8FF)),
 				a("broken_phantasm", "Broken Phantasm", "Overcharge a shot into a massive blast.", 26, 0xFF9A5A,
-						c -> bolt(c, 3.0, 60, 36f, 1.0, 7.5, false, 0xFF9A5A))
+						c -> bolt(c, 3.0, 60, 36f, 1.0, 7.5, false, 0xFF9A5A)),
+				a("unlimited_blade_works", "Unlimited Blade Works", "Reality marble: an amber sky of turning gears, a plain of a thousand swords, a storm of blades and a chain of Broken Phantasms.", 70, 0xFF8A30,
+						c -> volley(c, 42, 10f, 12.0, 0xC8D8FF))
 		));
 
 		/* ------------------------------------------------------------ LANCER ----------------------------------------------------------- */
