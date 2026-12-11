@@ -151,10 +151,10 @@ public final class GlowFx {
 				float along = h1 * len;
 				float a2 = h2 * 6.2832f;
 				float r2 = Rmax * (1.0f + 1.4f * h3);
-				float sx = tipx + dx * along + (ux * (float) Math.cos(a2) + vx * (float) Math.sin(a2)) * r2;
-				float sy = tipy + dy * along + (uy * (float) Math.cos(a2) + vy * (float) Math.sin(a2)) * r2;
-				float sz = tipz + dz * along + (uz * (float) Math.cos(a2) + vz * (float) Math.sin(a2)) * r2;
-				bar(pose, vc, sx, sy, sz, (ux * (float) Math.cos(a2) + vx * (float) Math.sin(a2)), (vy * (float) Math.sin(a2)), (uz * (float) Math.cos(a2) + vz * (float) Math.sin(a2)), 0.5f + 1.5f * h3, 0.05f, 1f, 0.8f, 0.9f, 0.9f * fade, 0.1f, 4);
+				float spx = tipx + dx * along + (ux * (float) Math.cos(a2) + vx * (float) Math.sin(a2)) * r2;
+				float spy = tipy + dy * along + (uy * (float) Math.cos(a2) + vy * (float) Math.sin(a2)) * r2;
+				float spz = tipz + dz * along + (uz * (float) Math.cos(a2) + vz * (float) Math.sin(a2)) * r2;
+				bar(pose, vc, spx, spy, spz, (ux * (float) Math.cos(a2) + vx * (float) Math.sin(a2)), (vy * (float) Math.sin(a2)), (uz * (float) Math.cos(a2) + vz * (float) Math.sin(a2)), 0.5f + 1.5f * h3, 0.05f, 1f, 0.8f, 0.9f, 0.9f * fade, 0.1f, 4);
 			}
 		}
 		// ground flare under the caster
