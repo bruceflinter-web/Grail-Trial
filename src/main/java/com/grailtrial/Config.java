@@ -44,7 +44,7 @@ public final class Config {
 	/** Radius of the crater a finisher tears out at its target. */
 	public int finisherCraterRadius = 15;
 	/** Flying debris chunks per finisher. */
-	public int finisherDebris = 260;
+	public int finisherDebris = 150;
 
 	private static Config instance = new Config();
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

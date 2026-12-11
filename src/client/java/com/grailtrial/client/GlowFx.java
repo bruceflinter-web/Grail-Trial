@@ -128,41 +128,71 @@ public final class GlowFx {
 		if (u > 0f && u < 1f) ring(pose, vc, 1.4f, 3f + 26f * u, 0.9f, 1f, 0.8f, 1f, 0.8f * (1f - u));
 	}
 
-	/** The far blasts: layered fire domes and rings; size is the radius. */
-	private static void blastDome(PoseStack.Pose pose, VertexConsumer vc, float t, float size) {
-		float fade = 1f - smooth((t - 36f) / 44f);
-		if (fade <= 0.01f) return;
-		float d = smooth(t / 14f);
-		float S = size * d;
-		dome(pose, vc, S * 1.0f, 0.9f, 0.05f, 0.7f, 0.42f * fade);
-		dome(pose, vc, S * 0.78f, 1f, 0.1f, 0.2f, 0.55f * fade);
-		dome(pose, vc, S * 0.55f, 1f, 0.55f, 0.15f, 0.62f * fade);
-		dome(pose, vc, S * 0.32f, 1f, 1f, 0.8f, 0.8f * fade);
-		tube(pose, vc, 0, 0, 0, size * 2.2f * d, S * 0.22f, 1f, 0.1f, 0.3f, 0.6f * fade, 0.3f);
-		disc(pose, vc, 0.3f, 0, S * 1.5f, 1f, 0.15f, 0.2f, 0.5f * fade);
-		for (int k = 0; k < 3; k++) {
-			float u = smooth((t - k * 5f) / 24f);
-			if (u > 0f && u < 1f) ring(pose, vc, 1.2f + k, size * 0.4f + size * 2f * u, size * 0.04f + 0.6f, k == 1 ? 0.8f : 1f, 0.3f, k == 1 ? 1f : 0.6f, 0.8f * (1f - u) * fade);
+	/** Lumpy, boiling sphere of near-opaque plasma: radius wobbles with angle and time, hotter colour on the bulges. */
+	static void blob(PoseStack.Pose p, VertexConsumer vc, float cy, float rad, float t, float seed,
+	                 float r, float g, float b, float alpha, float lump) {
+		if (rad <= 0.2f) return;
+		final int LAT = 12, LON = 20;
+		float[][] pts = new float[(LAT + 1) * (LON + 1)][4];
+		for (int i = 0; i <= LAT; i++) {
+			float th = (float) (Math.PI * i / LAT);
+			for (int j = 0; j <= LON; j++) {
+				float ph = (float) (Math.PI * 2 * j / LON);
+				float n = (float) (Math.sin(th * 3 + ph * 2 + t * 0.35f + seed) * 0.5 + Math.sin(ph * 5 - t * 0.5f + seed * 2 + th * 2) * 0.3 + Math.sin(th * 7 + t * 0.7f) * 0.2);
+				float rr = rad * (1f + lump * n);
+				float[] q = pts[i * (LON + 1) + j];
+				q[0] = (float) (Math.sin(th) * Math.cos(ph)) * rr;
+				q[1] = cy + (float) Math.cos(th) * rr * 0.92f;
+				q[2] = (float) (Math.sin(th) * Math.sin(ph)) * rr;
+				q[3] = Math.max(0f, n);
+			}
+		}
+		for (int i = 0; i < LAT; i++) {
+			for (int j = 0; j < LON; j++) {
+				float[] a = pts[i * (LON + 1) + j], bq = pts[i * (LON + 1) + j + 1], c = pts[(i + 1) * (LON + 1) + j + 1], d = pts[(i + 1) * (LON + 1) + j];
+				for (float[] q : new float[][]{a, bq, c, d}) {
+					float hot = q[3] * 0.5f;
+					vc.addVertex(p, q[0], q[1], q[2]).setColor(Math.min(1f, r + hot * 0.3f), Math.min(1f, g + hot), Math.min(1f, b + hot * 0.4f), alpha);
+				}
+			}
 		}
 	}
 
-	/** Column of fire rising from the final blast with a spreading cloud cap. */
+	/** The far blasts: a solid boiling fireball and shock ring. Layers go inside-out so each shell sits over the last. */
+	private static void blastDome(PoseStack.Pose pose, VertexConsumer vc, float t, float size) {
+		float fade = 1f - smooth((t - 40f) / 44f);
+		if (fade <= 0.01f) return;
+		float d = smooth(t / 12f);
+		float S = size * d;
+		float lift = S * 0.45f;
+		blob(pose, vc, lift, S * 0.40f, t, 1.0f, 1f, 1f, 0.85f, 0.98f * fade, 0.10f);      // white-hot core
+		blob(pose, vc, lift, S * 0.62f, t, 2.3f, 1f, 0.62f, 0.10f, 0.96f * fade, 0.14f);   // yellow-orange mass
+		blob(pose, vc, lift, S * 0.84f, t, 3.7f, 1f, 0.28f, 0.04f, 0.94f * fade, 0.18f);   // orange body
+		blob(pose, vc, lift * 1.04f, S * 1.02f, t, 5.1f, 0.75f, 0.06f, 0.02f, 0.88f * fade, 0.22f);   // dark red rind
+		tube(pose, vc, 0, 0, 0, size * 1.6f * d, S * 0.26f, 1f, 0.2f, 0.05f, 0.92f * fade, 0.5f);
+		disc(pose, vc, 0.3f, 0, S * 1.7f, 1f, 0.3f, 0.1f, 0.75f * fade);
+		for (int k = 0; k < 3; k++) {
+			float u = smooth((t - k * 5f) / 24f);
+			if (u > 0f && u < 1f) ring(pose, vc, 1.2f + k, size * 0.4f + size * 2f * u, size * 0.05f + 0.8f, k == 1 ? 0.9f : 1f, 0.4f, k == 1 ? 1f : 0.7f, 0.9f * (1f - u) * fade);
+		}
+	}
+
+	/** Column of fire rising from the final blast: stacked solid fire masses under a rolling cap. */
 	private static void firePillar(PoseStack.Pose pose, VertexConsumer vc, float t, float size) {
 		float fade = 1f - smooth((t - 60f) / 50f);
 		if (fade <= 0.01f) return;
 		float rise = smooth(t / 26f);
 		float H = size * 4.5f * rise;
 		float sway = 1f + 0.06f * (float) Math.sin(t * 0.7f);
-		tube(pose, vc, 0, 0, 0, H, size * 0.55f * sway, 0.9f, 0.05f, 0.6f, 0.4f * fade, 0.5f);
-		tube(pose, vc, 0, 0, 0, H, size * 0.38f * sway, 1f, 0.1f, 0.15f, 0.6f * fade, 0.6f);
-		tube(pose, vc, 0, 0, 0, H, size * 0.22f, 1f, 0.55f, 0.15f, 0.7f * fade, 0.75f);
-		tube(pose, vc, 0, 0, 0, H, size * 0.1f, 1f, 1f, 0.85f, 0.9f * fade, 0.95f);
-		float cap = smooth((t - 14f) / 24f);
+		tube(pose, vc, 0, 0, 0, H, size * 0.22f, 1f, 0.9f, 0.6f, 0.98f * fade, 0.9f);
+		tube(pose, vc, 0, 0, 0, H, size * 0.38f * sway, 1f, 0.5f, 0.08f, 0.95f * fade, 0.85f);
+		tube(pose, vc, 0, 0, 0, H, size * 0.55f * sway, 0.85f, 0.12f, 0.03f, 0.88f * fade, 0.75f);
+		float cap = smooth((t - 12f) / 22f);
 		for (int k = 0; k < 4; k++) {
-			float rr = size * (0.5f + 0.5f * k) * cap * 1.5f;
-			ring(pose, vc, H * (0.78f + 0.06f * k), rr, size * 0.16f, 1f, 0.2f + 0.2f * k, 0.3f, 0.6f * fade * cap);
+			float y = H * (0.45f + 0.16f * k);
+			blob(pose, vc, y, size * (0.5f + 0.2f * k) * (0.4f + 0.6f * cap), t, 7f + k, 1f, 0.35f + 0.1f * k, 0.05f, 0.92f * fade, 0.2f);
 		}
-		disc(pose, vc, H * 0.9f, 0, size * 1.6f * cap, 1f, 0.15f, 0.25f, 0.45f * fade * cap);
+		blob(pose, vc, H * 0.95f, size * 1.1f * cap, t, 11f, 0.55f, 0.08f, 0.04f, 0.88f * fade * cap, 0.25f);
 	}
 
 	/** Tube along an arbitrary direction (dx,dy,dz unit); alpha fades to alpha*tailFade at the far end. */

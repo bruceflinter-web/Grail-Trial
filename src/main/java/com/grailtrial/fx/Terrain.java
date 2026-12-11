@@ -121,7 +121,7 @@ public final class Terrain {
 		if (list.size() > cap) list = new ArrayList<>(list.subList(0, cap));
 
 		final Batch batch = new Batch(level.dimension());
-		final int per = debrisCap >= 200 ? 2600 : 700;
+		final int per = debrisCap >= 200 ? 1600 : 700;
 		final List<BlockPos> work = list;
 		final int[] debrisBudget = {Config.get().debris ? debrisCap : 0};
 		MinecraftServer server = level.getServer();
@@ -136,7 +136,7 @@ public final class Terrain {
 					BlockState st = level.getBlockState(p);
 					if (!canBreak(level, p, st)) continue;
 					batch.entries.add(new Entry(p.immutable(), st));
-					level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+					level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16 | 32); // no neighbour cascades: far cheaper for crater-sized holes
 					if (debrisBudget[0] > 0 && RNG.nextDouble() < flingFrac) {
 						debrisBudget[0]--;
 						specs.add(new Debris.Spec(st, Vec3.atCenterOf(p)));
@@ -160,7 +160,7 @@ public final class Terrain {
 		Batch batch = new Batch(level.dimension());
 		int n = 0;
 		for (BlockPos p : targets) {
-			if (n > 4000) break;
+			if (n > 9000) break;
 			if (RNG.nextDouble() > chance) continue;
 			BlockState st = level.getBlockState(p);
 			if (!canBreak(level, p, st)) continue;
@@ -171,6 +171,41 @@ public final class Terrain {
 				level.setBlock(p, palette.get(RNG.nextInt(palette.size())), 2);
 				n++;
 			}
+		}
+		finish(level, owner, batch);
+	}
+
+	/** Exposed surface blocks (top {@code depth} layers) of a disk around {@code c}: a cheap stand-in for a full sphere. */
+	public static Set<BlockPos> crust(ServerLevel l, Vec3 c, double radius, int depth) {
+		Set<BlockPos> out = new HashSet<>();
+		int r = (int) Math.ceil(radius);
+		int cx = (int) Math.floor(c.x), cz = (int) Math.floor(c.z);
+		for (int dx = -r; dx <= r; dx++) {
+			for (int dz = -r; dz <= r; dz++) {
+				if (dx * dx + dz * dz > radius * radius) continue;
+				int x = cx + dx, z = cz + dz;
+				if (!l.hasChunkAt(new BlockPos(x, 64, z))) continue;
+				int top = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+				for (int k = 0; k < depth; k++) out.add(new BlockPos(x, top - k, z));
+			}
+		}
+		return out;
+	}
+
+	/** Replace blocks through {@code f} (null result = leave alone). Exposed blocks only; logged for undo. */
+	public static void transform(ServerLevel level, UUID owner, Set<BlockPos> targets, java.util.function.Function<BlockState, BlockState> f) {
+		if (!enabled() || targets.isEmpty()) return;
+		Batch batch = new Batch(level.dimension());
+		int n = 0;
+		for (BlockPos p : targets) {
+			if (n > 14000) break;
+			BlockState st = level.getBlockState(p);
+			if (st.isAir() || !canBreak(level, p, st)) continue;
+			BlockState to = f.apply(st);
+			if (to == null || to == st) continue;
+			batch.entries.add(new Entry(p.immutable(), st));
+			level.setBlock(p, to, 2 | 16 | 32);
+			n++;
 		}
 		finish(level, owner, batch);
 	}

@@ -610,12 +610,18 @@ public final class Setpiece {
 			case FLORA -> net.minecraft.core.particles.ParticleTypes.CHERRY_LEAVES;
 			case STONE -> net.minecraft.core.particles.ParticleTypes.POOF;
 		};
-		Sched.at(sv(l), 14, () -> {
-			Terrain.paint(l, c.p().getUUID(), Terrain.sphere(at.add(0, -rad * 0.28, 0), rad * 1.25), pal, 0.85);
-			Terrain.paint(l, c.p().getUUID(), Terrain.sphere(at.add(0, -rad * 0.2, 0), rad * 1.7), pal, 0.45);
+		// runs after the crater has mostly opened; works on the surface crust, never a full sphere of positions
+		final int settle = rad >= 30 ? 70 : 40;
+		if (kind == After.FIRE) {
+			Sched.at(sv(l), settle - 6, () -> Terrain.transform(l, c.p().getUUID(), Terrain.crust(l, at, rad * 2.1, 3), Setpiece::melt));
+		}
+		Sched.at(sv(l), settle, () -> {
+			double in = kind == After.FIRE ? 0.55 : 0.85, out = kind == After.FIRE ? 0.22 : 0.45;
+			Terrain.paint(l, c.p().getUUID(), Terrain.crust(l, at, rad * 1.25, 3), pal, in);
+			Terrain.paint(l, c.p().getUUID(), Terrain.crust(l, at, rad * 1.7, 2), pal, out);
 		});
 		if (kind == After.FIRE) {
-			Sched.at(sv(l), 20, () -> {
+			Sched.at(sv(l), settle + 6, () -> {
 				for (int i = 0; i < Math.min(220, (int) (rad * 7)); i++) {
 					double a = R.nextDouble() * Math.PI * 2, d = rad * (0.4 + R.nextDouble() * 1.5);
 					Vec3 g = surf(l, at.add(Math.cos(a) * d, 0, Math.sin(a) * d));
@@ -644,6 +650,26 @@ public final class Setpiece {
 				if (kk % 3 == 0 && (kind == After.FIRE || kind == After.THUNDER)) dmg(c, at, rad * 1.3, 3f, 0.2);
 			});
 		}
+	}
+
+	/** What the fireball does to a block: sand fuses to glass, soil chars, stone cooks into magma and basalt, wood coals. */
+	static BlockState melt(BlockState st) {
+		var b = st.getBlock();
+		String id = BuiltInRegistries.BLOCK.getKey(b).getPath();
+		double r = R.nextDouble();
+		String to = null;
+		if (id.equals("sand") || id.equals("red_sand") || id.endsWith("sandstone")) to = r < 0.9 ? "glass" : "magma_block";
+		else if (id.equals("gravel")) to = r < 0.5 ? "basalt" : "blackstone";
+		else if (id.equals("clay")) to = "terracotta";
+		else if (id.equals("grass_block") || id.equals("dirt") || id.equals("podzol") || id.equals("mycelium") || id.equals("coarse_dirt") || id.equals("rooted_dirt") || id.equals("dirt_path") || id.equals("farmland") || id.equals("mud") || id.equals("moss_block"))
+			to = r < 0.12 ? "magma_block" : r < 0.55 ? "coarse_dirt" : r < 0.8 ? "coal_block" : "netherrack";
+		else if (id.equals("stone") || id.equals("andesite") || id.equals("diorite") || id.equals("granite") || id.equals("tuff") || id.equals("cobblestone") || id.equals("mossy_cobblestone") || id.startsWith("deepslate") || id.equals("calcite") || id.equals("dripstone_block"))
+			to = r < 0.3 ? "magma_block" : r < 0.6 ? "blackstone" : r < 0.85 ? "basalt" : "obsidian";
+		else if (id.contains("snow") || id.contains("ice")) to = "air";
+		else if (id.endsWith("leaves") || id.endsWith("_log") || id.endsWith("_wood") || id.endsWith("planks")) to = id.endsWith("leaves") ? "air" : (r < 0.7 ? "coal_block" : "air");
+		if (to == null) return null;
+		var nb = BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(to));
+		return nb == null ? null : nb.defaultBlockState();
 	}
 
 	private static java.util.List<BlockState> bl(String... ids) {
@@ -682,7 +708,7 @@ public final class Setpiece {
 			final int ii = i;
 			Sched.at(sv(lv), 18 + i * 9, () -> {
 				Vec3 q = fa.add((R.nextDouble() - 0.5) * rad * 1.6, 0, (R.nextDouble() - 0.5) * rad * 1.6);
-				Terrain.fling(lv, q, rad * 0.5, 40, 0.9);
+				Terrain.fling(lv, q, rad * 0.5, 22, 0.9);
 				Cutscenes.sound(lv, q, ii % 2 == 0 ? "minecraft:entity.generic.explode" : "crack", 4.0, 0.6 + R.nextDouble() * 0.3, 200);
 				Show.shake(lv, fa, 200, 0.6, 10);
 			});
